@@ -1,0 +1,95 @@
+import { createAsyncThunk } from '@reduxjs/toolkit';
+import {
+  clearTokens,
+  loadTokens,
+  saveTokens,
+} from '../../services/secure/tokenStorage';
+import { booksApi } from '../books/booksApi';
+import { authApi } from './authApi';
+import {
+  loginFailed,
+  sessionStarted,
+  signedOut,
+  type AuthState,
+} from './authSlice';
+import { toUser, type LoginRequest } from './types';
+
+export const INVALID_CREDENTIALS = 'Invalid username or password.';
+export const NETWORK_ERROR =
+  'Could not reach the server. Check your connection.';
+
+type ThunkConfig = { state: { auth: AuthState }; rejectValue: string };
+
+function isNetworkError(error: unknown) {
+  const status = (error as { status?: unknown })?.status;
+  return status === 'FETCH_ERROR' || status === 'TIMEOUT_ERROR';
+}
+
+/**
+ * Logs in with DummyJSON, saves the tokens to the Keychain and stores only
+ * the public profile in Redux. Errors are generic so they don't reveal
+ * whether a username exists.
+ */
+export const login = createAsyncThunk<void, LoginRequest, ThunkConfig>(
+  'auth/login',
+  async (credentials, { dispatch, getState, rejectWithValue }) => {
+    const lockedUntil = getState().auth.lockedUntil;
+    if (lockedUntil && lockedUntil > Date.now()) {
+      const seconds = Math.ceil((lockedUntil - Date.now()) / 1000);
+      return rejectWithValue(`Too many attempts. Try again in ${seconds}s.`);
+    }
+    try {
+      const data = await dispatch(
+        authApi.endpoints.login.initiate(credentials),
+      ).unwrap();
+      await saveTokens({
+        accessToken: data.accessToken,
+        refreshToken: data.refreshToken,
+      });
+      dispatch(sessionStarted(toUser(data)));
+    } catch (error) {
+      if (isNetworkError(error)) {
+        return rejectWithValue(NETWORK_ERROR);
+      }
+      dispatch(loginFailed({ now: Date.now() }));
+      return rejectWithValue(INVALID_CREDENTIALS);
+    }
+  },
+);
+
+/** On launch: restore the session from the Keychain if it is still valid. */
+export const bootstrapSession = createAsyncThunk<void, void, ThunkConfig>(
+  'auth/bootstrap',
+  async (_, { dispatch }) => {
+    const tokens = await loadTokens();
+    if (!tokens) {
+      dispatch(signedOut());
+      return;
+    }
+    const request = dispatch(
+      authApi.endpoints.me.initiate(undefined, { forceRefetch: true }),
+    );
+    try {
+      const user = await request.unwrap();
+      dispatch(sessionStarted(toUser(user)));
+    } catch {
+      // The re-auth base query already cleared an expired session; a network
+      // error also lands here, so sign out safely either way.
+      await clearTokens();
+      dispatch(signedOut());
+    } finally {
+      request.unsubscribe();
+    }
+  },
+);
+
+/** Clears the Keychain, the user and every cached API response. */
+export const logout = createAsyncThunk<void, void, ThunkConfig>(
+  'auth/logout',
+  async (_, { dispatch }) => {
+    await clearTokens();
+    dispatch(authApi.util.resetApiState());
+    dispatch(booksApi.util.resetApiState());
+    dispatch(signedOut());
+  },
+);
