@@ -1,45 +1,45 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import React, { PropsWithChildren, useMemo } from 'react';
+import { StatusBar } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Provider } from 'react-redux';
+import { PersistGate } from 'redux-persist/integration/react';
+import { useAppSelector } from './src/app/hooks';
+import { persistor, store } from './src/app/store';
+import { SplashScreen } from './src/features/auth/screens/SplashScreen';
+import { selectThemeMode } from './src/features/profile/settingsSlice';
+import { toNavigationTheme } from './src/navigation/navigationTheme';
+import { RootNavigator } from './src/navigation/RootNavigator';
+import { ThemeProvider, useTheme } from './src/theme';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
-
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
+function ThemedNavigation() {
+  const theme = useTheme();
+  const navTheme = useMemo(() => toNavigationTheme(theme), [theme]);
   return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
+    <>
+      <StatusBar barStyle={theme.dark ? 'light-content' : 'dark-content'} />
+      <NavigationContainer theme={navTheme}>
+        <RootNavigator />
+      </NavigationContainer>
+    </>
   );
 }
 
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
+function AppTheme({ children }: PropsWithChildren) {
+  const mode = useAppSelector(selectThemeMode);
+  return <ThemeProvider mode={mode}>{children}</ThemeProvider>;
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
-
-export default App;
+export default function App() {
+  return (
+    <Provider store={store}>
+      <SafeAreaProvider>
+        <PersistGate loading={<SplashScreen />} persistor={persistor}>
+          <AppTheme>
+            <ThemedNavigation />
+          </AppTheme>
+        </PersistGate>
+      </SafeAreaProvider>
+    </Provider>
+  );
+}
