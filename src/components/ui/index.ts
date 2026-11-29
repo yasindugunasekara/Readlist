@@ -6,3 +6,8 @@ export * from './IconButton';
 export * from './ScreenBackground';
 export * from './StateViews';
 export * from './TextField';
+export * from './Notice';
+export * from './Wordmark';
+export * from './Avatar';
+export * from './BookCover';
+export * from './ScreenHeader';

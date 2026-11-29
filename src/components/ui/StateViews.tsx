@@ -31,23 +31,28 @@ export function SkeletonList({ count = 4 }: { count?: number }) {
           <View
             style={[styles.skeletonCover, { backgroundColor: colors.skeleton }]}
           />
-          <View style={{ flex: 1, gap: spacing.sm, paddingTop: spacing.xs }}>
+          <View
+            style={[styles.flex, { gap: spacing.sm, paddingTop: spacing.xs }]}
+          >
             <View
               style={[
                 styles.line,
-                { width: '35%', backgroundColor: colors.skeleton },
+                styles.w35,
+                { backgroundColor: colors.skeleton },
               ]}
             />
             <View
               style={[
                 styles.line,
-                { width: '85%', height: 16, backgroundColor: colors.skeleton },
+                styles.w85,
+                { backgroundColor: colors.skeleton },
               ]}
             />
             <View
               style={[
                 styles.line,
-                { width: '55%', backgroundColor: colors.skeleton },
+                styles.w55,
+                { backgroundColor: colors.skeleton },
               ]}
             />
           </View>
@@ -167,6 +172,10 @@ const styles = StyleSheet.create({
     width: 72,
     height: 108,
   },
+  flex: { flex: 1 },
+  w35: { width: '35%' },
+  w85: { width: '85%', height: 16 },
+  w55: { width: '55%' },
   line: {
     height: 12,
   },
