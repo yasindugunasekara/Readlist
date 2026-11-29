@@ -148,3 +148,14 @@ Layering: screens → hooks/selectors → slices / RTK Query endpoints → servi
 - `npx react-native run-android` on the emulator (set `ANDROID_HOME`, JAVA_HOME = JDK 17): log in with `emilys/emilyspass` → the name in the header → scroll the list (pages load, footer shows, no duplicate keys warning) → pull to refresh → Details → favourite → kill and reopen the app → the favourite is still there and the session restores → toggle dark mode → restart, it's remembered → logout → Login.
 - If the Gradle/CMake build fails because the path contains spaces or is too long, move the project to `D:\dev\ReadList` and rebuild (report it).
 - Left for the user: create the GitHub repo + push, take the screenshots, record the demo video, fill in the AI_USAGE "my own corrections" with their own words.
+
+---
+
+## Implementation notes (what changed from the plan while building)
+- The RTK Query APIs live inside their features instead of `services/`: `features/auth/authApi.ts` (DummyJSON) and `features/books/booksApi.ts` (Open Library). `services/` keeps the shared pieces: `config.ts`, `http/baseQuery.ts` and `secure/tokenStorage.ts`.
+- Infinite-scroll logic is in a hook, `features/books/useBookFeed.ts`, so the screen only renders.
+- Extra shared components: `AppText`, `Avatar`, `BookCover`, `Notice`, `ScreenHeader`, `Wordmark`; `src/test-utils/` holds the test store and render helper.
+- The login thunk resets the RTK Query login mutation right after reading it, so tokens never stay in Redux (there is a test for this).
+- `@react-native-community/netinfo` was not needed and was left out; network errors are detected from RTK Query (`FETCH_ERROR`/`TIMEOUT_ERROR`).
+- React Native Testing Library v14 is async: tests `await render(...)` and `await fireEvent...`.
+- The tests ended at 81 (12 suites), above the goal of 25.

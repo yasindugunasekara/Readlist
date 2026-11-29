@@ -1,97 +1,160 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# ReadList: discover books and build your reading list
 
-# Getting Started
+IN3210 Mobile Applications Development, Assignment 2, by Yasindu (index **234071**).
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+| Index digit | Value | Meaning |
+|---|---|---|
+| Last digit | **1** | Domain: **Books & Reading** (Open Library API) |
+| Second-last digit | **7** | Twist: **Infinite scroll** |
 
-## Step 1: Start Metro
+ReadList is a React Native (CLI) app. You sign in, browse books by subject in an endless list, open a book's details and save favourites that stay after a restart.
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+---
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## Screenshots
 
-```sh
-# Using npm
+> Add your own screenshots to `docs/screenshots/` with these names before submitting.
+
+| Login | Home (infinite scroll) | Details | Favourites | Profile / dark mode |
+|---|---|---|---|---|
+| ![Login](docs/screenshots/login.png) | ![Home](docs/screenshots/home.png) | ![Details](docs/screenshots/details.png) | ![Favourites](docs/screenshots/favourites.png) | ![Profile](docs/screenshots/profile-dark.png) |
+
+Twist: ![Loading more](docs/screenshots/loading-more.png)
+
+---
+
+## Features
+
+- **Authentication** with DummyJSON: login and simulated registration (`POST /users/add`), validated with react-hook-form + Zod. The user's first name is shown in the Home header and on Profile.
+- **Secure session**: access and refresh tokens are stored **only** in the Keychain/Keystore (`react-native-keychain`). The session is restored on launch, refreshed on 401, and wiped on logout.
+- **Navigation**: separate auth flow, bottom tabs (Home, Favourites, Profile), Home → Details and Favourites → Details stacks, all with typed params.
+- **Home**: book cards (cover, title, author, first-published year, editions) with skeleton loading, error with retry, and empty states, plus subject filter chips.
+- **Details**: receives only the `workId`, loads its own data from Open Library and has a favourite toggle.
+- **Favourites**: add/remove from the list or Details, a Favourites tab with a count badge, persisted with redux-persist + AsyncStorage.
+- **Twist, infinite scroll**: pages of 20 load as you scroll, with a "Loading more books…" footer, pull-to-refresh and no duplicate items.
+- **Bonus**: a dark mode toggle (System / Light / Dark) that is remembered after restart, plus React Native Testing Library component tests.
+
+---
+
+## Setup
+
+Requirements: Node 22+, JDK 17, Android Studio with an emulator (or a device), and an Android SDK.
+
+```bash
+git clone <your-repo-url> ReadList
+cd ReadList
+npm install
+
+# Terminal 1: start Metro
 npm start
 
-# OR using Yarn
-yarn start
-```
-
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
+# Terminal 2: build and run on Android
 npm run android
-
-# OR using Yarn
-yarn android
 ```
 
-### iOS
+Demo login (DummyJSON): **`emilys` / `emilyspass`**.
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+Quality checks:
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
+```bash
+npm run lint         # ESLint (0 errors)
+npx tsc --noEmit     # TypeScript
+npm test             # 81 Jest tests
+maestro test .maestro/login-flow.yaml   # optional E2E (needs Maestro)
 ```
 
-Then, and every time you update your native dependencies, run:
+> Windows note: if the Android build fails because of the long path or the spaces in the folder name, move the project to a short path such as `D:\dev\ReadList`.
 
-```sh
-bundle exec pod install
+---
+
+## Architecture
+
+```
+App.tsx                      Providers: Redux, PersistGate, Theme, SafeArea, Navigation
+src/
+├── app/                     store, rootReducer, persistConfig (whitelist), typed hooks
+├── navigation/              RootNavigator (auth flow), AuthStack, MainTabs, types.ts
+├── theme/                   colours (light/dark), spacing, typography, shadows, ThemeProvider
+├── services/
+│   ├── config.ts            HTTPS base URLs, timeouts, page size
+│   ├── http/baseQuery.ts    DummyJSON base query with token refresh
+│   └── secure/tokenStorage.ts  Keychain wrapper (the only place tokens live)
+├── features/
+│   ├── auth/                authApi, authSlice, authThunks, validation, screens, tests
+│   ├── books/               booksApi (infinite query), mappers, useBookFeed, components, screens, tests
+│   ├── favourites/          favouritesSlice, selectors, useFavourites, screen, tests
+│   └── profile/             settingsSlice (theme), ProfileScreen
+├── components/ui/           Button, TextField, Chip, IconButton, BookCover, StateViews…
+├── utils/                   dedupeByKey, extractWorkId, formatters, logger (redaction)
+└── test-utils/              renderWithProviders, test store, fixtures
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+The layers flow in one direction: **screens → hooks/selectors → slices and RTK Query endpoints → services**. Screens never call `fetch` directly, and the API code never imports UI.
 
-```sh
-# Using npm
-npm run ios
+### Libraries and where they are used
 
-# OR using Yarn
-yarn ios
-```
+| Concern | Library | Where |
+|---|---|---|
+| Navigation | React Navigation 7 (native-stack, bottom-tabs) | `src/navigation/` |
+| State | Redux Toolkit | `src/app/store.ts`, `features/*/…Slice.ts` |
+| API / async | RTK Query (`createApi`, `infiniteQuery`) + thunks | `features/books/booksApi.ts`, `features/auth/authApi.ts`, `authThunks.ts` |
+| Persistence | redux-persist + AsyncStorage | `src/app/persistConfig.ts` |
+| Secure storage | react-native-keychain | `src/services/secure/tokenStorage.ts` |
+| Forms | react-hook-form + Zod | `features/auth/validation.ts`, Login/Register screens |
+| Icons | react-native-vector-icons (Feather only) | `src/components/ui/Icon.tsx` |
+| Visuals | react-native-svg (glow background), Inter font | `ScreenBackground.tsx`, `theme/typography.ts` |
+| Tests | Jest, React Native Testing Library, Maestro | `**/__tests__/`, `.maestro/` |
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+### State management choice
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+I used **Redux Toolkit with RTK Query** for server data and **createAsyncThunk** for the auth flow:
 
-## Step 3: Modify your app
+- RTK Query handles caching, loading and error flags, and refetching for me. Its `infiniteQuery` endpoint is built for my twist: it keeps every loaded page, knows whether a next page exists (`getNextPageParam`), and can refetch from page 1 for pull-to-refresh.
+- Login, session restore and logout are **thunks** because they do more than one request: call the API, write to the Keychain, update the auth slice and clear caches, in a fixed order.
+- Plain slices hold app state: `auth` (public profile, lockout), `favourites` and `settings`.
 
-Now that you have successfully run the app, let's make changes!
+---
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+## How the twist (infinite scroll) works
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+1. `booksApi.getBooks` is an RTK Query **infinite query** keyed by subject. Each page calls `GET /search.json?subject=<s>&page=<n>&limit=20`.
+2. `getNextPageParam` (in `features/books/mappers.ts`) returns the next page number while `page × 20 < numFound`. It returns `undefined` at the end, or when a page comes back empty, so the app never requests pages forever.
+3. `useBookFeed` (in `features/books/useBookFeed.ts`) merges all loaded pages and runs `dedupeByKey(…, 'workId')`. Open Library can move a book from one page to the next, so this guarantees **no duplicate items**, and `keyExtractor` uses the unique `workId`.
+4. `FlatList.onEndReached` (threshold 0.5) calls `loadMore`, which only fetches when `hasNextPage` is true and nothing is already loading. This avoids double requests.
+5. While the next page loads, `ListFooter` shows **"Loading more books…"**. If a page fails it shows a retry button, and at the end it shows "You've reached the end".
+6. **Pull-to-refresh** calls `refetch({ refetchCachedPages: false })`, which reloads from page 1 instead of refetching every page.
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+---
 
-## Congratulations! :tada:
+## Security
 
-You've successfully run and modified your React Native App. :partying_face:
+| Risk | What the app does | Test |
+|---|---|---|
+| Tokens stolen from storage | Kept only in the Keychain/Keystore with `WHEN_UNLOCKED_THIS_DEVICE_ONLY`, never in AsyncStorage or Redux | `tokenStorage.test.ts`, `persistence.test.ts`, `authThunks.test.ts` |
+| Tokens left in memory or state | The login mutation is reset right after use; the `auth` slice holds only the public profile | `authThunks.test.ts` ("whole Redux state holds neither…") |
+| Expired session | One refresh on 401 with a single in-flight lock; if that fails, the Keychain is wiped and the user is signed out | `baseQuery.test.ts` |
+| Logout leaves data behind | Logout clears the Keychain, the user and every API cache | `authThunks.test.ts` |
+| Brute-force guessing | 5 failed logins lock the button for 30 s; errors are generic and don't say whether a username exists | `authThunks.test.ts`, `authSlice.test.ts` |
+| Malicious input | Zod rules with length limits and allow-listed characters; injection-style strings are rejected | `validation.test.ts` |
+| Path injection in URLs | `workId`/author ids are validated (`/^OL\d+W$/`) before building URLs; query values are URL-encoded | `security-utils.test.ts`, `paging.test.ts` |
+| Secrets in logs | `logger` redacts token/password fields, Bearer headers and JWTs, and is silent in release | `security-utils.test.ts` |
+| Network sniffing | All APIs are HTTPS; release builds disable cleartext traffic | `config.ts`, manifest |
+| Backup extraction | `android:allowBackup="false"`; R8 minification in release | `AndroidManifest.xml`, `build.gradle` |
 
-### Now what?
+---
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+## Key decisions
 
-# Troubleshooting
+1. **RTK Query instead of hand-written thunks for the book list.** Writing paging, caching and loading flags by hand would be a lot of code and easy to get wrong. RTK Query's `infiniteQuery` already keeps pages together and tells me if there is a next page, so my own code only has to decide the paging rule and remove duplicates. I still used thunks for login and logout because they mix several steps (API, Keychain, state, cache) that must happen in order.
+2. **Feature-based folders.** Each feature (`auth`, `books`, `favourites`, `profile`) keeps its API, slice, screens, components and tests together, so I can work on one feature without jumping around the project. Shared pieces live in `components/ui`, `theme`, `services` and `utils`. API code never imports UI code, so the logic can be tested without rendering screens.
+3. **Tokens only in the Keychain, and only favourites/settings persisted.** The assignment says AsyncStorage is not acceptable for tokens, so I made `tokenStorage.ts` the single place that touches tokens, and I whitelisted only `favourites` and `settings` in redux-persist. Tests check that the token string never appears in AsyncStorage or in the Redux state.
+4. **Deduping by `workId` in a hook (`useBookFeed`).** I kept the infinite-scroll logic out of the screen so it is easy to read and test. The screen only renders what the hook returns.
+5. **One design system in `src/theme`.** Colours, spacing, typography and shadows are tokens in one place. Components use square corners, a mint primary button with ink text, 1px borders and Feather icons, and every touch target is at least 48 dp. Dark mode just switches the colour tokens.
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+---
 
-# Learn More
+## Git history
 
-To learn more about React Native, take a look at the following resources:
+The app was committed feature by feature (theme, books API, auth, store, auth screens, books UI, favourites, profile, navigation, tests, Android hardening, docs). Run `git log --oneline` to see it.
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+See [`AI_USAGE.md`](AI_USAGE.md) for how AI tools were used and [`PLAN.md`](PLAN.md) for the original plan.
