@@ -38,10 +38,11 @@ export const login = createAsyncThunk<void, LoginRequest, ThunkConfig>(
       const seconds = Math.ceil((lockedUntil - Date.now()) / 1000);
       return rejectWithValue(`Too many attempts. Try again in ${seconds}s.`);
     }
+    // The mutation result contains the tokens, so remove it from the Redux
+    // store as soon as it has been read.
+    const request = dispatch(authApi.endpoints.login.initiate(credentials));
     try {
-      const data = await dispatch(
-        authApi.endpoints.login.initiate(credentials),
-      ).unwrap();
+      const data = await request.unwrap().finally(() => request.reset());
       await saveTokens({
         accessToken: data.accessToken,
         refreshToken: data.refreshToken,

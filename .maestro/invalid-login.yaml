@@ -1,0 +1,16 @@
+# E2E security check: wrong credentials show a generic error and stay on Login.
+appId: com.readlist
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "login-username"
+- inputText: "emilys"
+- tapOn:
+    id: "login-password"
+- inputText: "wrongpass"
+- hideKeyboard
+- tapOn:
+    id: "login-submit"
+- assertVisible: "Invalid username or password."
+- assertNotVisible: "Hi, Emily"

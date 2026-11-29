@@ -1,0 +1,31 @@
+# E2E: sign in, open a book, save it, and confirm it is in Favourites.
+# Run with: maestro test .maestro/login-flow.yaml (app installed on a device/emulator)
+appId: com.readlist
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Find your next book."
+- tapOn:
+    id: "login-username"
+- inputText: "emilys"
+- tapOn:
+    id: "login-password"
+- inputText: "emilyspass"
+- hideKeyboard
+- tapOn:
+    id: "login-submit"
+- assertVisible: "Hi, Emily"
+- scrollUntilVisible:
+    element:
+      id: "loading-more"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "book-list"
+    point: "50%,40%"
+- assertVisible: "About this book"
+- tapOn:
+    id: "details-favourite"
+- assertVisible: "Saved to favourites"
+- tapOn: "Favourites"
+- assertVisible: "My favourites"
