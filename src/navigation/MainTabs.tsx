@@ -100,6 +100,8 @@ export function MainTabs() {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
+        // Cross-fade + slight slide between tabs instead of a hard cut.
+        animation: 'shift',
         tabBarActiveTintColor: theme.colors.ink,
         tabBarInactiveTintColor: theme.colors.muted,
         tabBarLabelStyle: { fontFamily: theme.fonts.semibold, fontSize: 12 },

@@ -11,3 +11,4 @@ export * from './Wordmark';
 export * from './Avatar';
 export * from './BookCover';
 export * from './ScreenHeader';
+export * from './motion';

@@ -60,9 +60,10 @@ export function FavouritesScreen({
         data={favourites.map(toCard)}
         numColumns={columns}
         keyExtractor={item => item.workId}
-        renderItem={({ item }) => (
+        renderItem={({ item, index }) => (
           <View style={[styles.cell, { padding: spacing.xs }]}>
             <BookCard
+              index={index}
               book={item}
               isFavourite
               onPress={openBook}

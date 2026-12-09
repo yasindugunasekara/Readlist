@@ -1,14 +1,9 @@
 import React from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  View,
-  ViewStyle,
-} from 'react-native';
+import { ActivityIndicator, StyleSheet, View, ViewStyle } from 'react-native';
 import { useTheme } from '../../theme';
 import { AppText } from './AppText';
 import { Icon, IconName } from './Icon';
+import { PressableScale } from './motion';
 
 type Variant = 'primary' | 'dark' | 'ghost';
 
@@ -66,8 +61,9 @@ export function Button({
   const fgColor = colors[palette.fg];
 
   return (
-    <Pressable
+    <PressableScale
       testID={testID}
+      pressedScale={0.98}
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityHint={accessibilityHint}
@@ -96,7 +92,7 @@ export function Button({
           {icon ? <Icon name={icon} size={18} color={fgColor} /> : null}
         </View>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 

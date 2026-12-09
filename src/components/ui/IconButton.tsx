@@ -1,7 +1,8 @@
 import React from 'react';
-import { Pressable, StyleSheet, ViewStyle } from 'react-native';
+import { Animated, StyleSheet, ViewStyle } from 'react-native';
 import { useTheme } from '../../theme';
 import { Icon, IconName } from './Icon';
+import { PressableScale, usePop } from './motion';
 
 interface Props {
   icon: IconName;
@@ -13,7 +14,10 @@ interface Props {
   testID?: string;
 }
 
-/** 48x48 square icon button with a soft shadow (e.g. the favourite heart). */
+/**
+ * 48x48 round icon button with a soft shadow (e.g. the favourite heart).
+ * It springs down when pressed and the icon pops when it becomes selected.
+ */
 export function IconButton({
   icon,
   onPress,
@@ -24,9 +28,11 @@ export function IconButton({
   testID,
 }: Props) {
   const { colors, touch, shadows } = useTheme();
+  const pop = usePop(!!selected);
   return (
-    <Pressable
+    <PressableScale
       testID={testID}
+      pressedScale={0.88}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={selected === undefined ? undefined : { selected }}
@@ -43,13 +49,15 @@ export function IconButton({
         style,
       ]}
     >
-      <Icon
-        name={icon}
-        size={21}
-        filled={!!selected}
-        color={color ?? colors.ink}
-      />
-    </Pressable>
+      <Animated.View style={{ transform: [{ scale: pop }] }}>
+        <Icon
+          name={icon}
+          size={21}
+          filled={!!selected}
+          color={color ?? colors.ink}
+        />
+      </Animated.View>
+    </PressableScale>
   );
 }
 

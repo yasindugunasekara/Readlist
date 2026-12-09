@@ -142,9 +142,10 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'BookList'>) {
         data={body ? [] : cards}
         numColumns={columns}
         keyExtractor={item => item.workId}
-        renderItem={({ item }) => (
+        renderItem={({ item, index }) => (
           <View style={[styles.cell, { padding: spacing.xs }]}>
             <BookCard
+              index={index}
               book={item}
               isFavourite={isFavourite(item.workId)}
               onPress={openBook}

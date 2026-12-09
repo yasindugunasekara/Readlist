@@ -1,8 +1,9 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTheme } from '../../theme';
 import { AppText } from './AppText';
 import { Icon } from './Icon';
+import { PressableScale } from './motion';
 
 interface Props {
   label: string;
@@ -40,8 +41,9 @@ export function Chip({ label, selected = false, onPress, testID }: Props) {
   }
 
   return (
-    <Pressable
+    <PressableScale
       testID={testID}
+      pressedScale={0.94}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected }}
@@ -49,12 +51,12 @@ export function Chip({ label, selected = false, onPress, testID }: Props) {
       style={({ pressed }) => [
         styles.base,
         boxStyle,
-        { minHeight: touch.minSize - 8, opacity: pressed ? 0.8 : 1 },
+        { minHeight: touch.minSize - 8, opacity: pressed ? 0.85 : 1 },
       ]}
       hitSlop={{ top: 4, bottom: 4 }}
     >
       {content}
-    </Pressable>
+    </PressableScale>
   );
 }
 
