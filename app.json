@@ -5,6 +5,8 @@
     "name": "ReadList",
     "slug": "readlist",
     "platforms": [
+      "android",
+      "ios",
       "web"
     ],
     "web": {
@@ -14,6 +16,9 @@
     "plugins": [
       "expo-secure-store",
       "expo-font"
-    ]
+    ],
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "scheme": "readlist"
   }
 }
