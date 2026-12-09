@@ -28,12 +28,14 @@ export function toNavigationTheme(theme: Theme): NavTheme {
   };
 }
 
-/** Shared native-stack header look: flat, square, ink title. */
+/** Shared native-stack look: flat header, gold back arrow, iOS-style slide. */
 export function stackScreenOptions(theme: Theme) {
   return {
+    animation: 'slide_from_right' as const,
+    gestureEnabled: true,
     headerShadowVisible: false,
     headerStyle: { backgroundColor: theme.colors.background },
-    headerTintColor: theme.colors.ink,
+    headerTintColor: theme.colors.brandDark,
     headerTitleStyle: { fontFamily: theme.fonts.bold, fontSize: 17 },
     headerBackButtonDisplayMode: 'minimal' as const,
     contentStyle: { backgroundColor: theme.colors.background },

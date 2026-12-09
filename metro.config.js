@@ -1,11 +1,21 @@
-const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
-
 /**
  * Metro configuration
  * https://reactnative.dev/docs/metro
  *
- * @type {import('@react-native/metro-config').MetroConfig}
+ * The React Native CLI build uses the standard config. Expo runs set
+ * READLIST_EXPO=1 (scripts/expo.js) and use Expo's Metro config instead.
  */
-const config = {};
+if (process.env.READLIST_EXPO === '1') {
+  const { getDefaultConfig } = require('expo/metro-config');
+  module.exports = getDefaultConfig(__dirname);
+} else {
+  const {
+    getDefaultConfig,
+    mergeConfig,
+  } = require('@react-native/metro-config');
 
-module.exports = mergeConfig(getDefaultConfig(__dirname), config);
+  /** @type {import('@react-native/metro-config').MetroConfig} */
+  const config = {};
+
+  module.exports = mergeConfig(getDefaultConfig(__dirname), config);
+}

@@ -32,6 +32,13 @@ export interface RegisterRequest {
   password: string;
 }
 
+/** DummyJSON PUT /users/:id body (simulated: the server does not save it). */
+export interface UpdateUserRequest {
+  id: number;
+  email?: string;
+  password?: string;
+}
+
 export interface RegisterResponse {
   id: number;
   username: string;

@@ -103,7 +103,7 @@ export function Button({
 const styles = StyleSheet.create({
   base: {
     borderWidth: 1,
-    borderRadius: 0,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },

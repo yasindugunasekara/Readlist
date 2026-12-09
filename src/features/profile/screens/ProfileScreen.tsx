@@ -10,6 +10,7 @@ import {
   ScreenBackground,
   ScreenHeader,
 } from '../../../components/ui';
+import type { ProfileStackScreenProps } from '../../../navigation/types';
 import { ThemeMode, useTheme } from '../../../theme';
 import { selectUser } from '../../auth/authSlice';
 import { logout } from '../../auth/authThunks';
@@ -22,7 +23,67 @@ const THEME_OPTIONS: { value: ThemeMode; label: string; icon: IconName }[] = [
   { value: 'dark', label: 'Dark', icon: 'moon' },
 ];
 
-export function ProfileScreen() {
+interface AccountRowProps {
+  icon: IconName;
+  label: string;
+  value?: string;
+  onPress: () => void;
+  testID: string;
+  divider?: boolean;
+}
+
+/** One Settings-style row: icon tile, label, value and a chevron. */
+function AccountRow({
+  icon,
+  label,
+  value,
+  onPress,
+  testID,
+  divider,
+}: AccountRowProps) {
+  const { colors, spacing, touch } = useTheme();
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={value ? `${label}, ${value}` : label}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.row,
+        {
+          gap: spacing.sm,
+          minHeight: touch.minSize + 4,
+          paddingVertical: spacing.xs,
+          opacity: pressed ? 0.6 : 1,
+          borderTopWidth: divider ? StyleSheet.hairlineWidth : 0,
+          borderTopColor: colors.line,
+        },
+      ]}
+    >
+      <View style={[styles.iconTile, { backgroundColor: colors.soft }]}>
+        <Icon name={icon} size={17} color={colors.brandDark} />
+      </View>
+      <AppText variant="bodyStrong" style={styles.flex}>
+        {label}
+      </AppText>
+      {value ? (
+        <AppText
+          variant="small"
+          tone="muted"
+          numberOfLines={1}
+          style={styles.value}
+        >
+          {value}
+        </AppText>
+      ) : null}
+      <Icon name="chevron-right" size={18} color={colors.muted} />
+    </Pressable>
+  );
+}
+
+export function ProfileScreen({
+  navigation,
+}: ProfileStackScreenProps<'ProfileHome'>) {
   const dispatch = useAppDispatch();
   const { colors, spacing, touch, layout } = useTheme();
   const user = useAppSelector(selectUser);
@@ -48,6 +109,7 @@ export function ProfileScreen() {
   return (
     <ScreenBackground>
       <ScrollView
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.content,
           { paddingBottom: spacing.xl, maxWidth: layout.maxContentWidth },
@@ -68,6 +130,31 @@ export function ProfileScreen() {
                 {user?.email}
               </AppText>
             </View>
+          </View>
+
+          <View style={[panel, { paddingVertical: spacing.xs }]}>
+            <AppText
+              variant="label"
+              tone="muted"
+              style={{ paddingTop: spacing.sm, paddingBottom: spacing.xs }}
+            >
+              Account
+            </AppText>
+            <AccountRow
+              testID="profile-change-email"
+              icon="mail"
+              label="Email"
+              value={user?.email}
+              onPress={() => navigation.navigate('ChangeEmail')}
+            />
+            <AccountRow
+              testID="profile-change-password"
+              icon="key"
+              label="Password"
+              value="••••••••"
+              divider
+              onPress={() => navigation.navigate('ChangePassword')}
+            />
           </View>
 
           <View style={[panel, styles.row, { gap: spacing.sm }]}>
@@ -148,15 +235,24 @@ export function ProfileScreen() {
 
 const styles = StyleSheet.create({
   content: { width: '100%', alignSelf: 'center' },
-  panel: { borderWidth: 1 },
+  panel: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 18 },
   row: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
+  value: { maxWidth: '45%' },
+  iconTile: {
+    width: 30,
+    height: 30,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   segment: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 10,
   },
 });

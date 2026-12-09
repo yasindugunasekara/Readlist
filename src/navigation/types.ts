@@ -24,10 +24,16 @@ export type FavouritesStackParamList = {
   BookDetails: BookDetailsParams;
 };
 
+export type ProfileStackParamList = {
+  ProfileHome: undefined;
+  ChangeEmail: undefined;
+  ChangePassword: undefined;
+};
+
 export type MainTabParamList = {
   HomeTab: NavigatorScreenParams<HomeStackParamList>;
   FavouritesTab: NavigatorScreenParams<FavouritesStackParamList>;
-  ProfileTab: undefined;
+  ProfileTab: NavigatorScreenParams<ProfileStackParamList>;
 };
 
 export type RootStackParamList = {
@@ -63,6 +69,12 @@ export type FavouritesStackScreenProps<
   NativeStackScreenProps<FavouritesStackParamList, T>,
   MainTabScreenProps<keyof MainTabParamList>
 >;
+
+export type ProfileStackScreenProps<T extends keyof ProfileStackParamList> =
+  CompositeScreenProps<
+    NativeStackScreenProps<ProfileStackParamList, T>,
+    MainTabScreenProps<keyof MainTabParamList>
+  >;
 
 /** BookDetails lives in both the Home and Favourites stacks. */
 export type BookDetailsRoute = RouteProp<

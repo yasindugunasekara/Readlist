@@ -2,10 +2,13 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet } from 'react-native';
 import { Icon, IconName } from '../components/ui';
 import { DetailsScreen } from '../features/books/screens/DetailsScreen';
 import { HomeScreen } from '../features/books/screens/HomeScreen';
 import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
+import { ChangeEmailScreen } from '../features/profile/screens/ChangeEmailScreen';
+import { ChangePasswordScreen } from '../features/profile/screens/ChangePasswordScreen';
 import { ProfileScreen } from '../features/profile/screens/ProfileScreen';
 import { useAppSelector } from '../app/hooks';
 import { selectFavouriteCount } from '../features/favourites/selectors';
@@ -15,10 +18,12 @@ import type {
   FavouritesStackParamList,
   HomeStackParamList,
   MainTabParamList,
+  ProfileStackParamList,
 } from './types';
 
 const HomeStack = createNativeStackNavigator<HomeStackParamList>();
 const FavouritesStack = createNativeStackNavigator<FavouritesStackParamList>();
+const ProfileStack = createNativeStackNavigator<ProfileStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 function HomeStackNavigator() {
@@ -36,6 +41,29 @@ function HomeStackNavigator() {
         options={{ title: 'Book details' }}
       />
     </HomeStack.Navigator>
+  );
+}
+
+function ProfileStackNavigator() {
+  const theme = useTheme();
+  return (
+    <ProfileStack.Navigator screenOptions={stackScreenOptions(theme)}>
+      <ProfileStack.Screen
+        name="ProfileHome"
+        component={ProfileScreen}
+        options={{ headerShown: false }}
+      />
+      <ProfileStack.Screen
+        name="ChangeEmail"
+        component={ChangeEmailScreen}
+        options={{ title: 'Email' }}
+      />
+      <ProfileStack.Screen
+        name="ChangePassword"
+        component={ChangePasswordScreen}
+        options={{ title: 'Password' }}
+      />
+    </ProfileStack.Navigator>
   );
 }
 
@@ -78,14 +106,15 @@ export function MainTabs() {
         tabBarStyle: {
           backgroundColor: theme.colors.card,
           borderTopColor: theme.colors.line,
-          borderTopWidth: 1,
+          borderTopWidth: StyleSheet.hairlineWidth,
           height: 60 + insets.bottom,
           paddingTop: 6,
         },
         tabBarIcon: ({ color, focused }) => (
           <Icon
             name={TAB_ICONS[route.name]}
-            size={22}
+            size={24}
+            filled={focused}
             color={focused ? theme.colors.brandDark : color}
           />
         ),
@@ -112,7 +141,7 @@ export function MainTabs() {
       />
       <Tab.Screen
         name="ProfileTab"
-        component={ProfileScreen}
+        component={ProfileStackNavigator}
         options={{ title: 'Profile' }}
       />
     </Tab.Navigator>

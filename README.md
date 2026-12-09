@@ -54,6 +54,16 @@ npm run android
 
 Demo login (DummyJSON): **`emilys` / `emilyspass`**.
 
+### Browser preview (Expo web)
+
+To try the app without an emulator:
+
+```bash
+npm run web          # opens http://localhost:8081 in your browser
+```
+
+This uses Expo's web support (react-native-web) only for the preview; the Android/iOS app is still the React Native CLI build. On the web the session tokens are kept in `sessionStorage` (`tokenStorage.web.ts`), because browsers have no Keychain/Keystore.
+
 Quality checks:
 
 ```bash

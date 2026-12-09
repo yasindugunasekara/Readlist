@@ -180,7 +180,7 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1 },
-  hint: { borderWidth: 1 },
+  card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 24 },
+  hint: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 12 },
   footer: { alignItems: 'center', gap: 8 },
 });

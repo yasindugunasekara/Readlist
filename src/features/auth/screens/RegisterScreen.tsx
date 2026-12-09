@@ -181,6 +181,6 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1 },
+  card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 24 },
   footer: { alignItems: 'center', gap: 8 },
 });

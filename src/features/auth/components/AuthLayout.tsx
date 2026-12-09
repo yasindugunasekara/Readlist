@@ -21,6 +21,7 @@ export function AuthLayout({ children }: PropsWithChildren) {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
+          showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[
             styles.scroll,

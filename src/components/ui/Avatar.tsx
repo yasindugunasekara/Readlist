@@ -18,7 +18,12 @@ export function Avatar({ name, size = 48 }: { name: string; size?: number }) {
       accessibilityLabel={`${name} avatar`}
       style={[
         styles.tile,
-        { width: size, height: size, backgroundColor: colors.brand },
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: colors.brand,
+        },
       ]}
     >
       <AppText

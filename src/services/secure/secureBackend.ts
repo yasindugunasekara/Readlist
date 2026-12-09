@@ -1,0 +1,73 @@
+import { logger } from '../../utils/logger';
+
+/**
+ * A tiny key/value interface over the OS secure store
+ * (iOS Keychain / Android Keystore). Both backends below are hardware-backed;
+ * neither writes to AsyncStorage.
+ */
+export interface SecureBackend {
+  name: 'keychain' | 'secure-store';
+  set(service: string, value: string): Promise<void>;
+  get(service: string): Promise<string | null>;
+  remove(service: string): Promise<void>;
+}
+
+const ACCOUNT = 'session';
+
+/** The release app (React Native CLI build): react-native-keychain. */
+function keychainBackend(): SecureBackend {
+  // Throws here if the native module is not linked (e.g. inside Expo Go).
+  const Keychain =
+    require('react-native-keychain') as typeof import('react-native-keychain');
+  return {
+    name: 'keychain',
+    async set(service, value) {
+      await Keychain.setGenericPassword(ACCOUNT, value, {
+        service,
+        accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+      });
+    },
+    async get(service) {
+      const result = await Keychain.getGenericPassword({ service });
+      return result ? result.password : null;
+    },
+    async remove(service) {
+      await Keychain.resetGenericPassword({ service });
+    },
+  };
+}
+
+/**
+ * Live preview in Expo Go, which cannot load custom native modules such as
+ * react-native-keychain. expo-secure-store also uses Keychain / Keystore.
+ */
+function secureStoreBackend(): SecureBackend {
+  const SecureStore =
+    require('expo-secure-store') as typeof import('expo-secure-store');
+  // SecureStore keys allow only [A-Za-z0-9._-].
+  const key = (service: string) => `${service}.${ACCOUNT}`;
+  return {
+    name: 'secure-store',
+    async set(service, value) {
+      await SecureStore.setItemAsync(key(service), value, {
+        keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+      });
+    },
+    get: service => SecureStore.getItemAsync(key(service)),
+    remove: service => SecureStore.deleteItemAsync(key(service)),
+  };
+}
+
+let backend: SecureBackend | null = null;
+
+export function getSecureBackend(): SecureBackend {
+  if (!backend) {
+    try {
+      backend = keychainBackend();
+    } catch {
+      logger.warn('Keychain module not linked; using expo-secure-store');
+      backend = secureStoreBackend();
+    }
+  }
+  return backend;
+}

@@ -43,7 +43,12 @@ export function IconButton({
         style,
       ]}
     >
-      <Icon name={icon} size={20} color={color ?? colors.ink} />
+      <Icon
+        name={icon}
+        size={21}
+        filled={!!selected}
+        color={color ?? colors.ink}
+      />
     </Pressable>
   );
 }
@@ -52,6 +57,6 @@ const styles = StyleSheet.create({
   base: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 0,
+    borderRadius: 24,
   },
 });

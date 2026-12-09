@@ -54,6 +54,7 @@ export function FavouritesScreen({
   return (
     <ScreenBackground>
       <FlatList
+        showsVerticalScrollIndicator={false}
         testID="favourites-list"
         key={`cols-${columns}`}
         data={favourites.map(toCard)}

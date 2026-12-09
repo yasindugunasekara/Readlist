@@ -17,11 +17,13 @@ import { selectUser } from '../../auth/authSlice';
 import { useFavourites } from '../../favourites/useFavouriteToggle';
 import { BookCard, type BookCardData } from '../components/BookCard';
 import { ListFooter } from '../components/ListFooter';
+import { SearchBar } from '../components/SearchBar';
 import { SubjectChips } from '../components/SubjectChips';
 import { DEFAULT_SUBJECT, SUBJECTS, type Subject } from '../subjects';
 import type { BookSummary } from '../types';
 import { useBookFeed } from '../useBookFeed';
 import { useColumns } from '../useColumns';
+import { useDebouncedValue } from '../useDebouncedValue';
 
 function toCard(book: BookSummary): BookCardData {
   return {
@@ -42,7 +44,10 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'BookList'>) {
   const { colors, spacing, layout } = useTheme();
   const user = useAppSelector(selectUser);
   const [subject, setSubject] = useState<Subject>(DEFAULT_SUBJECT);
-  const feed = useBookFeed(subject);
+  const [searchText, setSearchText] = useState('');
+  const search = useDebouncedValue(searchText.trim(), 400);
+  const searching = search.length > 0;
+  const feed = useBookFeed(subject, search);
   const columns = useColumns();
   const { isFavourite, toggle } = useFavourites();
 
@@ -83,14 +88,19 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'BookList'>) {
           <Avatar name={`${user?.firstName ?? ''} ${user?.lastName ?? ''}`} />
         }
       />
-      <SubjectChips value={subject} onChange={setSubject} />
+      <SearchBar value={searchText} onChangeText={setSearchText} />
+      {searching ? null : (
+        <SubjectChips value={subject} onChange={setSubject} />
+      )}
       {feed.books.length > 0 ? (
         <AppText
           variant="label"
           tone="muted"
           style={{ paddingHorizontal: spacing.md }}
         >
-          {`${feed.total.toLocaleString()} ${subjectLabel} books`}
+          {searching
+            ? `${feed.total.toLocaleString()} results for “${search}”`
+            : `${feed.total.toLocaleString()} ${subjectLabel} books`}
         </AppText>
       ) : null}
     </View>
@@ -102,7 +112,15 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'BookList'>) {
   } else if (feed.isInitialError) {
     body = <ErrorView onRetry={feed.retry} />;
   } else if (feed.isEmpty) {
-    body = (
+    body = searching ? (
+      <EmptyState
+        icon="search"
+        title="No matches"
+        message={`No books match “${search}”. Try another title or author.`}
+        actionLabel="Clear search"
+        onAction={() => setSearchText('')}
+      />
+    ) : (
       <EmptyState
         icon="book"
         title="No books found"
@@ -116,7 +134,10 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'BookList'>) {
   return (
     <ScreenBackground>
       <FlatList
+        showsVerticalScrollIndicator={false}
         testID="book-list"
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         key={`cols-${columns}`}
         data={body ? [] : cards}
         numColumns={columns}

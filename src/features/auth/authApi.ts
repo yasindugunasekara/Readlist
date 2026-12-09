@@ -6,6 +6,7 @@ import type {
   LoginResponse,
   RegisterRequest,
   RegisterResponse,
+  UpdateUserRequest,
   User,
 } from './types';
 
@@ -26,6 +27,14 @@ export const authApi = createApi({
     }),
     register: build.mutation<RegisterResponse, RegisterRequest>({
       query: body => ({ url: '/users/add', method: 'POST', body }),
+    }),
+    /** Profile edits. DummyJSON simulates the update and returns the user. */
+    updateUser: build.mutation<User, UpdateUserRequest>({
+      query: ({ id, ...body }) => ({
+        url: `/users/${id}`,
+        method: 'PUT',
+        body,
+      }),
     }),
   }),
 });

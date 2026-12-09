@@ -34,7 +34,7 @@ export const BookCard = memo(function BookCardView({
   onPress,
   onToggleFavourite,
 }: Props) {
-  const { colors, spacing } = useTheme();
+  const { colors, spacing, shadows } = useTheme();
   return (
     <Pressable
       testID={`book-card-${book.workId}`}
@@ -44,11 +44,13 @@ export const BookCard = memo(function BookCardView({
       onPress={() => onPress(book.workId)}
       style={({ pressed }) => [
         styles.card,
+        shadows.soft,
         {
           backgroundColor: pressed ? colors.surface : colors.card,
           borderColor: colors.line,
-          padding: spacing.sm,
+          padding: spacing.sm + 2,
           gap: spacing.md,
+          transform: [{ scale: pressed ? 0.98 : 1 }],
         },
       ]}
     >
@@ -94,7 +96,8 @@ export const BookCard = memo(function BookCardView({
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 18,
     alignItems: 'flex-start',
   },
   body: { flex: 1, paddingTop: 2 },

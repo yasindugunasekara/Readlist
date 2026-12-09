@@ -1,13 +1,13 @@
-import * as Keychain from 'react-native-keychain';
 import { logger } from '../../utils/logger';
+import { getSecureBackend } from './secureBackend';
 
 /**
  * The only place auth tokens are stored: the iOS Keychain / Android Keystore
- * via react-native-keychain. Tokens are never written to AsyncStorage,
- * Redux persist or logs.
+ * (react-native-keychain in the app build, expo-secure-store in Expo Go; see
+ * secureBackend.ts). Tokens are never written to AsyncStorage, Redux persist
+ * or logs.
  */
 export const KEYCHAIN_SERVICE = 'com.readlist.auth';
-const KEYCHAIN_USER = 'session';
 
 export interface SessionTokens {
   accessToken: string;
@@ -32,10 +32,7 @@ export async function saveTokens(tokens: SessionTokens): Promise<void> {
   if (!isTokens(tokens)) {
     throw new Error('Refusing to store an invalid session');
   }
-  await Keychain.setGenericPassword(KEYCHAIN_USER, JSON.stringify(tokens), {
-    service: KEYCHAIN_SERVICE,
-    accessible: Keychain.ACCESSIBLE.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-  });
+  await getSecureBackend().set(KEYCHAIN_SERVICE, JSON.stringify(tokens));
   cache = tokens;
 }
 
@@ -44,13 +41,11 @@ export async function loadTokens(): Promise<SessionTokens | null> {
     return cache;
   }
   try {
-    const result = await Keychain.getGenericPassword({
-      service: KEYCHAIN_SERVICE,
-    });
-    if (!result) {
+    const raw = await getSecureBackend().get(KEYCHAIN_SERVICE);
+    if (!raw) {
       return null;
     }
-    const parsed: unknown = JSON.parse(result.password);
+    const parsed: unknown = JSON.parse(raw);
     if (!isTokens(parsed)) {
       await clearTokens();
       return null;
@@ -65,7 +60,7 @@ export async function loadTokens(): Promise<SessionTokens | null> {
 
 export async function clearTokens(): Promise<void> {
   cache = null;
-  await Keychain.resetGenericPassword({ service: KEYCHAIN_SERVICE });
+  await getSecureBackend().remove(KEYCHAIN_SERVICE);
 }
 
 /** Test helper: forget the in-memory copy. */

@@ -61,7 +61,7 @@ export function Chip({ label, selected = false, onPress, testID }: Props) {
 const styles = StyleSheet.create({
   base: {
     borderWidth: 1,
-    borderRadius: 0,
+    borderRadius: 999,
     justifyContent: 'center',
   },
   tag: {

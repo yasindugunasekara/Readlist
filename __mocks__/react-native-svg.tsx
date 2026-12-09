@@ -10,3 +10,4 @@ export const Defs = Passthrough;
 export const RadialGradient = Passthrough;
 export const Rect = Passthrough;
 export const Stop = Passthrough;
+export const Path = Passthrough;

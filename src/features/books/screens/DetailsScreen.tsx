@@ -77,6 +77,7 @@ export function DetailsScreen() {
   return (
     <ScreenBackground>
       <ScrollView
+        showsVerticalScrollIndicator={false}
         testID="details-scroll"
         contentContainerStyle={[
           styles.content,

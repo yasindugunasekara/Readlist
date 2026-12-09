@@ -8,10 +8,11 @@ import type { BookSummary } from './types';
  * Infinite-scroll logic for the Home list, kept out of the screen:
  * - merges every loaded page and removes duplicate works,
  * - only asks for the next page when one exists and none is loading,
- * - pull-to-refresh reloads from page 1.
+ * - pull-to-refresh reloads from page 1,
+ * - a non-empty `search` searches every book instead of one subject.
  */
-export function useBookFeed(subject: Subject) {
-  const query = useGetBooksInfiniteQuery(subject);
+export function useBookFeed(subject: Subject, search = '') {
+  const query = useGetBooksInfiniteQuery({ subject, search: search.trim() });
   const {
     data,
     isLoading,

@@ -1,4 +1,19 @@
 {
   "name": "ReadList",
-  "displayName": "ReadList"
+  "displayName": "ReadList",
+  "expo": {
+    "name": "ReadList",
+    "slug": "readlist",
+    "platforms": [
+      "web"
+    ],
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-font"
+    ]
+  }
 }

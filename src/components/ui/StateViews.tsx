@@ -162,15 +162,18 @@ const styles = StyleSheet.create({
     height: 64,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 18,
   },
   skeletonRow: {
     flexDirection: 'row',
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 18,
   },
   skeletonCover: {
     width: 72,
     height: 108,
+    borderRadius: 8,
   },
   flex: { flex: 1 },
   w35: { width: '35%' },
@@ -178,5 +181,6 @@ const styles = StyleSheet.create({
   w55: { width: '55%' },
   line: {
     height: 12,
+    borderRadius: 6,
   },
 });

@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 10,
-    borderLeftWidth: 3,
+    borderRadius: 14,
   },
   text: { flex: 1 },
 });

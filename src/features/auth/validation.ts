@@ -33,23 +33,27 @@ const personName = (field: string) =>
     )
     .regex(NAME, `Use letters only in your ${field}`);
 
+const email = z
+  .string()
+  .trim()
+  .min(1, 'Enter your email')
+  .max(254, 'Email is too long')
+  .pipe(z.email('Enter a valid email address'));
+
+const newPassword = z
+  .string()
+  .min(8, 'Password must be at least 8 characters')
+  .max(64, 'Password must be 64 characters or fewer')
+  .regex(/[A-Za-z]/, 'Password needs at least one letter')
+  .regex(/\d/, 'Password needs at least one number');
+
 export const registerSchema = z
   .object({
     firstName: personName('first name'),
     lastName: personName('last name'),
     username,
-    email: z
-      .string()
-      .trim()
-      .min(1, 'Enter your email')
-      .max(254, 'Email is too long')
-      .pipe(z.email('Enter a valid email address')),
-    password: z
-      .string()
-      .min(8, 'Password must be at least 8 characters')
-      .max(64, 'Password must be 64 characters or fewer')
-      .regex(/[A-Za-z]/, 'Password needs at least one letter')
-      .regex(/\d/, 'Password needs at least one number'),
+    email,
+    password: newPassword,
     confirmPassword: z.string().min(1, 'Confirm your password'),
   })
   .refine(v => v.password === v.confirmPassword, {
@@ -57,7 +61,34 @@ export const registerSchema = z
     message: 'Passwords do not match',
   });
 
+/** Profile: change email. `current` is the email shown now. */
+export const changeEmailSchema = (current: string) =>
+  z.object({
+    email: email.refine(
+      v => v.toLowerCase() !== current.trim().toLowerCase(),
+      'This is already your email',
+    ),
+  });
+
+/** Profile: change password (the current one is checked with the server). */
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Enter your current password'),
+    newPassword,
+    confirmPassword: z.string().min(1, 'Confirm your new password'),
+  })
+  .refine(v => v.newPassword === v.confirmPassword, {
+    path: ['confirmPassword'],
+    message: 'Passwords do not match',
+  })
+  .refine(v => v.newPassword !== v.currentPassword, {
+    path: ['newPassword'],
+    message: 'Choose a password you have not used here',
+  });
+
 export type LoginForm = z.infer<typeof loginSchema>;
 export type LoginFormInput = z.input<typeof loginSchema>;
 export type RegisterForm = z.infer<typeof registerSchema>;
 export type RegisterFormInput = z.input<typeof registerSchema>;
+export type ChangeEmailForm = { email: string };
+export type ChangePasswordForm = z.infer<typeof changePasswordSchema>;

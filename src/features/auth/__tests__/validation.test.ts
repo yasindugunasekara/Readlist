@@ -1,4 +1,9 @@
-import { loginSchema, registerSchema } from '../validation';
+import {
+  changeEmailSchema,
+  changePasswordSchema,
+  loginSchema,
+  registerSchema,
+} from '../validation';
 
 const validRegister = {
   firstName: 'Yasindu',
@@ -131,5 +136,63 @@ describe('registerSchema', () => {
       firstName: '<img src=x>',
     });
     expect(firstError(r)).toBe('Use letters only in your first name');
+  });
+});
+
+describe('changeEmailSchema', () => {
+  const schema = changeEmailSchema('emily@x.dummyjson.com');
+
+  it('accepts a new, valid email', () => {
+    expect(schema.safeParse({ email: ' new@example.com ' }).success).toBe(
+      true,
+    );
+  });
+
+  it('rejects an invalid email', () => {
+    expect(schema.safeParse({ email: 'not-an-email' }).success).toBe(false);
+  });
+
+  it('rejects the current email, ignoring case', () => {
+    const result = schema.safeParse({ email: 'EMILY@x.dummyjson.com' });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0].message).toBe('This is already your email');
+  });
+});
+
+describe('changePasswordSchema', () => {
+  const valid = {
+    currentPassword: 'emilyspass',
+    newPassword: 'goldbooks42',
+    confirmPassword: 'goldbooks42',
+  };
+
+  it('accepts a strong new password that matches its confirmation', () => {
+    expect(changePasswordSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it('rejects a weak new password', () => {
+    const result = changePasswordSchema.safeParse({
+      ...valid,
+      newPassword: 'short',
+      confirmPassword: 'short',
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects a confirmation that does not match', () => {
+    const result = changePasswordSchema.safeParse({
+      ...valid,
+      confirmPassword: 'goldbooks43',
+    });
+    expect(result.error?.issues[0].path).toEqual(['confirmPassword']);
+  });
+
+  it('rejects reusing the current password', () => {
+    const result = changePasswordSchema.safeParse({
+      currentPassword: 'goldbooks42',
+      newPassword: 'goldbooks42',
+      confirmPassword: 'goldbooks42',
+    });
+    expect(result.error?.issues[0].path).toEqual(['newPassword']);
   });
 });

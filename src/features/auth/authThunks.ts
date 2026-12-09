@@ -8,6 +8,7 @@ import { booksApi } from '../books/booksApi';
 import { authApi } from './authApi';
 import {
   loginFailed,
+  profileUpdated,
   sessionStarted,
   signedOut,
   type AuthState,
@@ -92,5 +93,81 @@ export const logout = createAsyncThunk<void, void, ThunkConfig>(
     dispatch(authApi.util.resetApiState());
     dispatch(booksApi.util.resetApiState());
     dispatch(signedOut());
+  },
+);
+
+export const WRONG_PASSWORD = 'Your current password is not correct.';
+export const UPDATE_FAILED =
+  'Could not save the change. Check your connection and try again.';
+
+/** Saves a new email with DummyJSON, then updates the profile in Redux. */
+export const changeEmail = createAsyncThunk<void, string, ThunkConfig>(
+  'auth/changeEmail',
+  async (email, { dispatch, getState, rejectWithValue }) => {
+    const user = getState().auth.user;
+    if (!user) {
+      return rejectWithValue(UPDATE_FAILED);
+    }
+    const request = dispatch(
+      authApi.endpoints.updateUser.initiate({ id: user.id, email }),
+    );
+    try {
+      const updated = await request.unwrap();
+      dispatch(profileUpdated({ email: updated.email ?? email }));
+    } catch {
+      return rejectWithValue(UPDATE_FAILED);
+    } finally {
+      request.reset();
+    }
+  },
+);
+
+/**
+ * Checks the current password by signing in again (the new tokens are thrown
+ * away, never stored), then sends the new password. Passwords are never kept
+ * in Redux or logged.
+ */
+export const changePassword = createAsyncThunk<
+  void,
+  { currentPassword: string; newPassword: string },
+  ThunkConfig
+>(
+  'auth/changePassword',
+  async (
+    { currentPassword, newPassword },
+    { dispatch, getState, rejectWithValue },
+  ) => {
+    const user = getState().auth.user;
+    if (!user) {
+      return rejectWithValue(UPDATE_FAILED);
+    }
+    const check = dispatch(
+      authApi.endpoints.login.initiate({
+        username: user.username,
+        password: currentPassword,
+      }),
+    );
+    try {
+      await check.unwrap();
+    } catch (error) {
+      return rejectWithValue(
+        isNetworkError(error) ? NETWORK_ERROR : WRONG_PASSWORD,
+      );
+    } finally {
+      check.reset();
+    }
+    const update = dispatch(
+      authApi.endpoints.updateUser.initiate({
+        id: user.id,
+        password: newPassword,
+      }),
+    );
+    try {
+      await update.unwrap();
+    } catch {
+      return rejectWithValue(UPDATE_FAILED);
+    } finally {
+      update.reset();
+    }
   },
 );

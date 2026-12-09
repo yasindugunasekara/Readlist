@@ -36,6 +36,12 @@ const authSlice = createSlice({
       state.failedAttempts = 0;
       state.lockedUntil = null;
     },
+    /** Profile edits (e.g. a new email) after the server accepts them. */
+    profileUpdated(state, action: PayloadAction<Pick<User, 'email'>>) {
+      if (state.user) {
+        state.user.email = action.payload.email;
+      }
+    },
     signedOut(state) {
       state.status = 'signedOut';
       state.user = null;
@@ -60,6 +66,7 @@ const authSlice = createSlice({
 
 export const {
   sessionStarted,
+  profileUpdated,
   signedOut,
   sessionExpired,
   loginFailed,

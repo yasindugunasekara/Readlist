@@ -45,7 +45,10 @@ export function BookCover({ coverId, width, size = 'M' }: Props) {
       source={{ uri }}
       accessibilityIgnoresInvertColors
       onError={() => setFailed(true)}
-      style={{ width, height, backgroundColor: colors.skeleton }}
+      style={[
+        styles.image,
+        { width, height, backgroundColor: colors.skeleton },
+      ]}
       resizeMode="cover"
     />
   );
@@ -55,6 +58,8 @@ const styles = StyleSheet.create({
   placeholder: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 8,
   },
+  image: { borderRadius: 8 },
 });

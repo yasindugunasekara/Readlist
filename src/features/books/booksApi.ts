@@ -16,6 +16,12 @@ import type {
   SearchPage,
 } from './types';
 
+/** Home feed: a subject, or a free-text search when `search` is not empty. */
+export interface BookFeedArgs {
+  subject: Subject;
+  search: string;
+}
+
 const SEARCH_FIELDS =
   'key,title,author_name,cover_i,first_publish_year,edition_count';
 
@@ -29,7 +35,7 @@ export const booksApi = createApi({
   keepUnusedDataFor: 300,
   endpoints: build => ({
     /** The twist: paged book list for infinite scroll. */
-    getBooks: build.infiniteQuery<SearchPage, Subject, number>({
+    getBooks: build.infiniteQuery<SearchPage, BookFeedArgs, number>({
       infiniteQueryOptions: {
         initialPageParam: 1,
         getNextPageParam: (lastPage, _allPages, lastPageParam) =>
@@ -38,7 +44,9 @@ export const booksApi = createApi({
       query: ({ queryArg, pageParam }) => ({
         url: '/search.json',
         params: {
-          subject: queryArg,
+          ...(queryArg.search
+            ? { q: queryArg.search }
+            : { subject: queryArg.subject }),
           page: pageParam,
           limit: config.pageSize,
           fields: SEARCH_FIELDS,
