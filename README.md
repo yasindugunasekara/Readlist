@@ -32,6 +32,7 @@ Twist: ![Loading more](docs/screenshots/loading-more.png)
 - **Details**: receives only the `workId`, loads its own data from Open Library and has a favourite toggle.
 - **Favourites**: add/remove from the list or Details, a Favourites tab with a count badge, persisted with redux-persist + AsyncStorage.
 - **Twist, infinite scroll**: pages of 20 load as you scroll, with a "Loading more books…" footer, pull-to-refresh and no duplicate items.
+- **Smooth UI**: native-driver animations (spring on press, heart "pop" when saved, staggered card fade-in, tab and stack transitions) that respect the OS "Reduce motion" setting.
 - **Bonus**: a dark mode toggle (System / Light / Dark) that is remembered after restart, plus React Native Testing Library component tests.
 
 ---
@@ -54,22 +55,39 @@ npm run android
 
 Demo login (DummyJSON): **`emilys` / `emilyspass`**.
 
-### Browser preview (Expo web)
+### Live preview on a phone (Expo Go)
 
-To try the app without an emulator:
+To try the app on a real phone without building an APK:
+
+1. Install **Expo Go** (SDK 58) from the Play Store / App Store.
+2. Connect the phone and the computer to the **same Wi-Fi**.
+3. Run:
+
+```bash
+npm run phone          # Expo dev server on your LAN, prints a QR code
+npm run phone:tunnel   # use this if the Wi-Fi blocks device-to-device traffic
+```
+
+4. Scan the QR code with Expo Go (Android) or the Camera app (iOS). Saving a file reloads the app on the phone.
+
+Expo runs start from `index.expo.js` (set as `main` in `package.json`), which loads the Feather and Inter fonts with `expo-font`. The React Native CLI build still starts from `index.js`. Expo Go cannot load `react-native-keychain`, so in Expo Go the tokens go to `expo-secure-store`, which also uses the Keychain/Keystore (`src/services/secure/secureBackend.ts`).
+
+> Windows tip: if the phone cannot reach the dev server, allow Node.js through Windows Firewall on **Private** networks, or use `npm run phone:tunnel`.
+
+### Browser preview (Expo web)
 
 ```bash
 npm run web          # opens http://localhost:8081 in your browser
 ```
 
-This uses Expo's web support (react-native-web) only for the preview; the Android/iOS app is still the React Native CLI build. On the web the session tokens are kept in `sessionStorage` (`tokenStorage.web.ts`), because browsers have no Keychain/Keystore.
+On the web the session tokens are kept in `sessionStorage` (`tokenStorage.web.ts`), because browsers have no Keychain/Keystore.
 
 Quality checks:
 
 ```bash
 npm run lint         # ESLint (0 errors)
 npx tsc --noEmit     # TypeScript
-npm test             # 81 Jest tests
+npm test             # 90 Jest tests
 maestro test .maestro/login-flow.yaml   # optional E2E (needs Maestro)
 ```
 
@@ -88,13 +106,14 @@ src/
 ├── services/
 │   ├── config.ts            HTTPS base URLs, timeouts, page size
 │   ├── http/baseQuery.ts    DummyJSON base query with token refresh
-│   └── secure/tokenStorage.ts  Keychain wrapper (the only place tokens live)
+│   └── secure/              tokenStorage (the only place tokens live) + secureBackend (Keychain / SecureStore)
 ├── features/
 │   ├── auth/                authApi, authSlice, authThunks, validation, screens, tests
 │   ├── books/               booksApi (infinite query), mappers, useBookFeed, components, screens, tests
 │   ├── favourites/          favouritesSlice, selectors, useFavourites, screen, tests
 │   └── profile/             settingsSlice (theme), ProfileScreen
-├── components/ui/           Button, TextField, Chip, IconButton, BookCover, StateViews…
+├── components/ui/           Button, TextField, Chip, IconButton, BookCover, StateViews, motion (press/fade/pop)…
+├── expo/                    Expo Go / web entry wrapper and font map
 ├── utils/                   dedupeByKey, extractWorkId, formatters, logger (redaction)
 └── test-utils/              renderWithProviders, test store, fixtures
 ```
@@ -109,7 +128,7 @@ The layers flow in one direction: **screens → hooks/selectors → slices and R
 | State | Redux Toolkit | `src/app/store.ts`, `features/*/…Slice.ts` |
 | API / async | RTK Query (`createApi`, `infiniteQuery`) + thunks | `features/books/booksApi.ts`, `features/auth/authApi.ts`, `authThunks.ts` |
 | Persistence | redux-persist + AsyncStorage | `src/app/persistConfig.ts` |
-| Secure storage | react-native-keychain | `src/services/secure/tokenStorage.ts` |
+| Secure storage | react-native-keychain (expo-secure-store in Expo Go) | `src/services/secure/tokenStorage.ts`, `secureBackend.ts` |
 | Forms | react-hook-form + Zod | `features/auth/validation.ts`, Login/Register screens |
 | Icons | react-native-vector-icons (Feather only) | `src/components/ui/Icon.tsx` |
 | Visuals | react-native-svg (glow background), Inter font | `ScreenBackground.tsx`, `theme/typography.ts` |
