@@ -1,19 +1,19 @@
 import { ViewStyle } from 'react-native';
 
-/** Soft, green-tinted shadows. Only floating elements use them. */
+/** Soft, warm, wide shadows in the Apple style. Only floating elements use them. */
 export const shadows = {
   soft: {
-    shadowColor: '#18221a',
+    shadowColor: '#2a2010',
     shadowOpacity: 0.08,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
     elevation: 2,
   },
   raised: {
-    shadowColor: '#18221a',
-    shadowOpacity: 0.1,
-    shadowRadius: 20,
+    shadowColor: '#2a2010',
+    shadowOpacity: 0.12,
+    shadowRadius: 24,
     shadowOffset: { width: 0, height: 12 },
-    elevation: 4,
+    elevation: 5,
   },
 } satisfies Record<string, ViewStyle>;

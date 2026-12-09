@@ -9,9 +9,14 @@ export const spacing = {
   xxl: 48,
 } as const;
 
-/** Square-cornered design: every surface uses radius 0. */
+/** Apple-style continuous rounding: small controls to large cards. */
 export const radius = {
   none: 0,
+  sm: 8,
+  md: 12,
+  lg: 18,
+  xl: 24,
+  pill: 999,
 } as const;
 
 /** Minimum touch target (Android 48 dp / iOS 44 pt). */
