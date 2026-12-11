@@ -4,6 +4,8 @@
  */
 import type { SecureBackend } from '../secure/secureBackend';
 
+type ExpoGlobal = { expo?: unknown };
+
 function loadBackend(): SecureBackend {
   let backend!: SecureBackend;
   jest.isolateModules(() => {
@@ -13,16 +15,16 @@ function loadBackend(): SecureBackend {
 }
 
 afterEach(() => {
+  delete (globalThis as ExpoGlobal).expo;
   jest.resetModules();
-  jest.dontMock('react-native-keychain');
   jest.dontMock('expo-secure-store');
 });
 
-it('uses react-native-keychain when its native module is linked', () => {
+it('uses react-native-keychain in the React Native CLI build', () => {
   expect(loadBackend().name).toBe('keychain');
 });
 
-describe('in Expo Go (no Keychain native module)', () => {
+describe('in Expo Go (Expo runtime, no Keychain native module)', () => {
   const store = new Map<string, string>();
   const secureStore = {
     WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'device-only',
@@ -37,16 +39,16 @@ describe('in Expo Go (no Keychain native module)', () => {
 
   beforeEach(() => {
     store.clear();
-    jest.spyOn(console, 'warn').mockImplementation(() => {});
-    jest.doMock('react-native-keychain', () => {
-      throw new Error("TurboModuleRegistry: 'RNKeychainManager' not found");
-    });
+    (globalThis as ExpoGlobal).expo = {};
     jest.doMock('expo-secure-store', () => secureStore);
   });
 
-  it('falls back to expo-secure-store with device-only access', async () => {
+  it('picks expo-secure-store before any Keychain call can fail', () => {
+    expect(loadBackend().name).toBe('secure-store');
+  });
+
+  it('stores the session with device-only access and can remove it', async () => {
     const backend = loadBackend();
-    expect(backend.name).toBe('secure-store');
 
     await backend.set('com.readlist.auth', 'secret');
     expect(secureStore.setItemAsync).toHaveBeenCalledWith(

@@ -1,4 +1,4 @@
-import { logger } from '../../utils/logger';
+import { TurboModuleRegistry } from 'react-native';
 
 /**
  * A tiny key/value interface over the OS secure store
@@ -16,7 +16,6 @@ const ACCOUNT = 'session';
 
 /** The release app (React Native CLI build): react-native-keychain. */
 function keychainBackend(): SecureBackend {
-  // Throws here if the native module is not linked (e.g. inside Expo Go).
   const Keychain =
     require('react-native-keychain') as typeof import('react-native-keychain');
   return {
@@ -58,16 +57,26 @@ function secureStoreBackend(): SecureBackend {
   };
 }
 
+/**
+ * True inside Expo Go: the Expo runtime is present (`globalThis.expo`) but
+ * react-native-keychain's native module is not. We check this up front
+ * because a failed `require` cannot be relied on: Expo's Babel preset loads
+ * imports lazily, so the missing module would only throw on the first
+ * Keychain call. The CLI build has no Expo runtime, and neither does Jest.
+ */
+export function isExpoGoWithoutKeychain(): boolean {
+  const hasExpoRuntime =
+    typeof (globalThis as { expo?: unknown }).expo !== 'undefined';
+  return hasExpoRuntime && TurboModuleRegistry.get('RNKeychainManager') == null;
+}
+
 let backend: SecureBackend | null = null;
 
 export function getSecureBackend(): SecureBackend {
   if (!backend) {
-    try {
-      backend = keychainBackend();
-    } catch {
-      logger.warn('Keychain module not linked; using expo-secure-store');
-      backend = secureStoreBackend();
-    }
+    backend = isExpoGoWithoutKeychain()
+      ? secureStoreBackend()
+      : keychainBackend();
   }
   return backend;
 }
