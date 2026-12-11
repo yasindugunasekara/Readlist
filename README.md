@@ -13,13 +13,11 @@ ReadList is a React Native (CLI) app. You sign in, browse books by subject in an
 
 ## Screenshots
 
-> Add your own screenshots to `docs/screenshots/` with these names before submitting.
-
-| Login | Home (infinite scroll) | Details | Favourites | Profile / dark mode |
+| Login | Home (infinite scroll) | Details | Favourites | Profile |
 |---|---|---|---|---|
-| ![Login](docs/screenshots/login.png) | ![Home](docs/screenshots/home.png) | ![Details](docs/screenshots/details.png) | ![Favourites](docs/screenshots/favourites.png) | ![Profile](docs/screenshots/profile-dark.png) |
+| ![Login](docs/screenshots/login.jpg) | ![Home](docs/screenshots/home.jpg) | ![Details](docs/screenshots/details.jpg) | ![Favourites](docs/screenshots/favourites.jpg) | ![Profile](docs/screenshots/profile.jpg) |
 
-Twist: ![Loading more](docs/screenshots/loading-more.png)
+Twist: ![Loading more](docs/screenshots/loading-more.jpg)
 
 ---
 
@@ -91,7 +89,7 @@ Quality checks:
 ```bash
 npm run lint         # ESLint (0 errors)
 npx tsc --noEmit     # TypeScript
-npm test             # 106 Jest tests
+npm test             # 128 Jest tests
 maestro test .maestro/login-flow.yaml   # optional E2E (needs Maestro)
 ```
 
@@ -182,7 +180,7 @@ I used **Redux Toolkit with RTK Query** for server data and **createAsyncThunk**
 2. **Feature-based folders.** Each feature (`auth`, `books`, `favourites`, `profile`) keeps its API, slice, screens, components and tests together, so I can work on one feature without jumping around the project. Shared pieces live in `components/ui`, `theme`, `services` and `utils`. API code never imports UI code, so the logic can be tested without rendering screens.
 3. **Tokens only in the Keychain, and only favourites/settings persisted.** The assignment says AsyncStorage is not acceptable for tokens, so I made `tokenStorage.ts` the single place that touches tokens, and I whitelisted only `favourites` and `settings` in redux-persist. Tests check that the token string never appears in AsyncStorage or in the Redux state.
 4. **Deduping by `workId` in a hook (`useBookFeed`).** I kept the infinite-scroll logic out of the screen so it is easy to read and test. The screen only renders what the hook returns.
-5. **One design system in `src/theme`.** Colours, spacing, typography and shadows are tokens in one place. Components use square corners, a mint primary button with ink text, 1px borders and Feather icons, and every touch target is at least 48 dp. Dark mode just switches the colour tokens.
+5. **One design system in `src/theme`.** Colours, spacing, typography and shadows are tokens in one place. Components use rounded corners, a gold gradient pill button with dark ink text, filled inputs and Feather icons, and every touch target is at least 48 dp. Dark mode and eye protection mode just switch the colour tokens.
 
 ---
 

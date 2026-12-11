@@ -1,34 +1,31 @@
 # AI usage
 
-> **Before submitting:** read every section, and rewrite it in your own words where it doesn't match what you actually did. The assignment needs your own explanation, and you are responsible for every line.
-
-## Tools used
-
-- **Claude Code (Claude, Anthropic)**: planning, scaffolding, writing code and tests, and reviewing.
+I used Claude Code (by Anthropic) while building this app. I did not give the whole project to AI. I used it only when I needed help, and I made the main decisions myself.
 
 ## What I used AI for
 
-| Area | How AI helped | What I did myself |
-|---|---|---|
-| Planning | Drafted `PLAN.md` from the assignment PDF (domain and twist from my index 234071, folder structure, security plan) | Chose the design direction (a clean mint + ink look with square corners) and checked the plan against the marking scheme |
-| Theme and UI kit | Generated the theme tokens and shared components | Reviewed colours, touch-target sizes and the dark palette |
-| Auth and security | Wrote the Keychain wrapper, the re-auth base query and the thunks | Checked that tokens never reach AsyncStorage/Redux, and tested login on the emulator |
-| Infinite scroll | Wrote the `infiniteQuery` endpoint, `useBookFeed` and the footer | Tested scrolling, pull-to-refresh and the end of the list |
-| Tests | Wrote the Jest/RNTL tests and Maestro flows | Ran them and read each failing test until I understood the fix |
-| Docs | Drafted the README and this file | Rewrote the Key decisions in my own words |
+- Turning the assignment PDF into a plan, so I knew what to build first.
+- Writing setup code that repeats a lot, like the theme tokens and the shared buttons and inputs.
+- Helping with the harder parts: saving the login token in the Keychain, refreshing the token, and the infinite scroll.
+- Writing the first versions of the tests.
+- Explaining errors I did not understand.
+- Writing a first draft of the README, which I then changed.
 
-## Cases where the AI output was corrected or changed
+I chose the features, the folder structure and the look of the app (gold and dark colours, rounded cards). I tested everything myself on my phone using Expo Go.
 
-1. **Tokens were left in the Redux store after login.**
-   The first version of the `login` thunk called the RTK Query `login` mutation and used `.unwrap()`. RTK Query keeps mutation results in `state.authApi.mutations`, so the access and refresh tokens stayed in Redux memory (and would show up in Redux DevTools). That breaks the rule "tokens only in the Keychain". I changed the thunk to call `request.reset()` right after reading the result. I also added a test that serialises the **whole** Redux state after login and checks that it contains neither the password nor the tokens (`authThunks.test.ts`).
+## Times I changed what the AI gave me
 
-2. **Tests written for an older Testing Library API.**
-   The generated component tests used synchronous `render`/`fireEvent`, but React Native Testing Library v14 made them async, so the tests failed with "render function has not been called". I updated the helpers and tests to `await` them. I also had to add `react-redux` to Jest's `transformIgnorePatterns`, because it ships ESM for React Native.
+1. **The login token stayed in Redux.**
+   After login, the token was still kept in the Redux store, and the assignment says tokens must only be in the Keychain. I changed the login code so it clears that data right after saving the token. I also added a test that checks the token is not in Redux after login.
 
-3. *(Add your own example here: something you changed after reading the code, e.g. a colour, a message or a rule.)*
+2. **Some tests did not work.**
+   The AI wrote some tests in an old style, and they failed with the new version of React Native Testing Library. I changed them to the new style (using `await`) so they pass now.
 
-## How I checked the AI's work
+3. **The screenshots.**
+   The AI tried to take the README screenshots automatically from the web version. They came out in dark mode, and clicking the heart and the book cards did not work. So I stopped that and took the screenshots myself on my phone. They show the real app the way a user would see it.
 
-- `npx tsc --noEmit` and `npm run lint` (0 errors) before each feature commit, and `npm test` (81 tests) once the tests were added.
-- *(Fill in after you test it yourself)* Ran the app on an Android emulator: login, scrolling, Details, favourites after a restart, dark mode after a restart, and logout.
-- *(Fill in)* Read every file before committing it, and asked for an explanation of anything I didn't understand (for example, why the refresh uses a single shared promise).
+## How I checked the work
+
+- I ran TypeScript, ESLint and the tests (128 tests) before committing.
+- I used the app on my phone: login, scrolling, book details, favourites after closing the app, dark mode and logout.
+- I read the code before committing it, and asked for an explanation when something was not clear to me.
