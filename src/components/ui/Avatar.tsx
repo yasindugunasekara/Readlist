@@ -2,9 +2,17 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '../../theme';
 import { AppText } from './AppText';
+import { GradientFill } from './GradientFill';
 
-/** Square mint tile with the user's initials. */
-export function Avatar({ name, size = 48 }: { name: string; size?: number }) {
+interface Props {
+  name: string;
+  size?: number;
+  /** Adds a white ring, for avatars placed on a gradient. */
+  ring?: boolean;
+}
+
+/** Round brand-gradient avatar with the user's initials. */
+export function Avatar({ name, size = 48, ring = false }: Props) {
   const { colors, fonts } = useTheme();
   const initials =
     name
@@ -22,13 +30,14 @@ export function Avatar({ name, size = 48 }: { name: string; size?: number }) {
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor: colors.brand,
         },
+        ring ? [styles.ring, { borderColor: colors.onBrandLine }] : null,
       ]}
     >
+      <GradientFill radius={size / 2} />
       <AppText
         tone="onBrand"
-        style={{ fontFamily: fonts.extrabold, fontSize: size * 0.38 }}
+        style={{ fontFamily: fonts.bold, fontSize: size * 0.36 }}
       >
         {initials}
       </AppText>
@@ -37,5 +46,6 @@ export function Avatar({ name, size = 48 }: { name: string; size?: number }) {
 }
 
 const styles = StyleSheet.create({
-  tile: { alignItems: 'center', justifyContent: 'center' },
+  tile: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  ring: { borderWidth: 3 },
 });

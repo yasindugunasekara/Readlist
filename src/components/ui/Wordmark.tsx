@@ -2,12 +2,14 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '../../theme';
 import { AppText } from './AppText';
+import { GradientFill } from './GradientFill';
 import { Icon } from './Icon';
 
-/** App mark: a mint square tile with a book icon + lowercase "readlist". */
+/** App mark: a rounded gradient tile with a book icon + "readlist". */
 export function Wordmark({ size = 'md' }: { size?: 'md' | 'lg' }) {
-  const { colors, fonts } = useTheme();
-  const tile = size === 'lg' ? 44 : 32;
+  const { colors, fonts, shadows } = useTheme();
+  const tile = size === 'lg' ? 48 : 34;
+  const corner = tile * 0.3;
   return (
     <View
       style={styles.row}
@@ -17,10 +19,17 @@ export function Wordmark({ size = 'md' }: { size?: 'md' | 'lg' }) {
       <View
         style={[
           styles.tile,
-          { width: tile, height: tile, backgroundColor: colors.brand },
+          shadows.brand,
+          {
+            width: tile,
+            height: tile,
+            borderRadius: corner,
+            backgroundColor: colors.brand,
+          },
         ]}
       >
-        <Icon name="book-open" size={tile * 0.55} color={colors.onBrand} />
+        <GradientFill radius={corner} />
+        <Icon name="book-open" size={tile * 0.5} color={colors.onBrand} />
       </View>
       <AppText
         style={[
@@ -35,8 +44,8 @@ export function Wordmark({ size = 'md' }: { size?: 'md' | 'lg' }) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   tile: { alignItems: 'center', justifyContent: 'center' },
-  wordMd: { fontSize: 20, letterSpacing: -0.6 },
-  wordLg: { fontSize: 28, letterSpacing: -0.6 },
+  wordMd: { fontSize: 21, letterSpacing: -0.7 },
+  wordLg: { fontSize: 30, letterSpacing: -0.9 },
 });

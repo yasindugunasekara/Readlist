@@ -10,22 +10,24 @@ interface Props {
 
 export const SEARCH_MAX_LENGTH = 80;
 
-/** iOS-style rounded search field with a clear button. */
+/** Floating pill search field with a clear button. */
 export function SearchBar({ value, onChangeText }: Props) {
-  const { colors, spacing, typography } = useTheme();
+  const { colors, spacing, typography, shadows } = useTheme();
   return (
     <View
       style={[
         styles.bar,
+        shadows.soft,
         {
-          backgroundColor: colors.soft,
+          backgroundColor: colors.card,
+          borderColor: colors.line,
           marginHorizontal: spacing.md,
-          paddingHorizontal: spacing.sm + 2,
+          paddingHorizontal: spacing.md,
           gap: spacing.sm,
         },
       ]}
     >
-      <Icon name="search" size={18} color={colors.muted} />
+      <Icon name="search" size={18} color={colors.brandDark} />
       <TextInput
         testID="book-search"
         accessibilityLabel="Search books"
@@ -59,8 +61,9 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 12,
-    minHeight: 44,
+    borderRadius: 999,
+    borderWidth: StyleSheet.hairlineWidth,
+    minHeight: 50,
   },
-  input: { flex: 1, minHeight: 44, paddingVertical: 0 },
+  input: { flex: 1, minHeight: 48, paddingVertical: 0 },
 });

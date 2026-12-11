@@ -13,26 +13,25 @@ interface Props {
 }
 
 /**
- * Square chip. Selected = ink fill with a check icon (state is shown by the
- * icon as well as colour). Without onPress it renders as a static tag.
+ * Pill chip (filters). Selected = brand fill with a check icon (state is
+ * shown by the icon as well as colour). Without onPress it renders as a
+ * square static tag (e.g. a book's subjects), so tags don't look tappable.
  */
 export function Chip({ label, selected = false, onPress, testID }: Props) {
   const { colors, spacing, touch } = useTheme();
 
   const content = (
     <View style={styles.row}>
-      {selected ? (
-        <Icon name="check" size={14} color={colors.onInverse} />
-      ) : null}
-      <AppText variant="meta" tone={selected ? 'onInverse' : 'brandDark'}>
+      {selected ? <Icon name="check" size={14} color={colors.onBrand} /> : null}
+      <AppText variant="meta" tone={selected ? 'onBrand' : 'ink2'}>
         {label}
       </AppText>
     </View>
   );
 
   const boxStyle = {
-    backgroundColor: selected ? colors.inverse : colors.soft,
-    borderColor: selected ? colors.inverse : colors.line,
+    backgroundColor: selected ? colors.brand : colors.card,
+    borderColor: selected ? colors.brand : colors.line,
     paddingHorizontal: spacing.md,
   };
 
@@ -68,6 +67,7 @@ const styles = StyleSheet.create({
   },
   tag: {
     minHeight: 30,
+    borderRadius: 6,
   },
   row: {
     flexDirection: 'row',

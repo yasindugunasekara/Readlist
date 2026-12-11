@@ -18,7 +18,10 @@ interface Props extends Omit<TextInputProps, 'style'> {
   secret?: boolean;
 }
 
-/** Square input with an uppercase label, focus border and inline error. */
+/**
+ * Filled, rounded input: a sentence-case label above, a tinted field that
+ * shows a gold ring when focused, and an inline error below.
+ */
 export function TextField({
   label,
   error,
@@ -29,7 +32,7 @@ export function TextField({
   onBlur,
   ...inputProps
 }: Props) {
-  const { colors, touch, spacing, typography } = useTheme();
+  const { colors, touch, spacing, typography, radius } = useTheme();
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(secret);
 
@@ -37,11 +40,11 @@ export function TextField({
     ? colors.danger
     : focused
     ? colors.brandDark
-    : colors.line;
+    : 'transparent';
 
   return (
     <View style={{ gap: spacing.xs }}>
-      <AppText variant="label" tone="muted">
+      <AppText variant="meta" tone="ink2">
         {label}
       </AppText>
       <View
@@ -50,7 +53,8 @@ export function TextField({
           {
             minHeight: touch.inputHeight,
             borderColor,
-            backgroundColor: colors.card,
+            borderRadius: radius.md,
+            backgroundColor: focused ? colors.card : colors.field,
           },
         ]}
       >
@@ -120,8 +124,7 @@ const styles = StyleSheet.create({
   box: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
-    borderRadius: 12,
+    borderWidth: 1.5,
   },
   input: {
     flex: 1,

@@ -2,6 +2,7 @@ import React from 'react';
 import { ActivityIndicator, StyleSheet, View, ViewStyle } from 'react-native';
 import { useTheme } from '../../theme';
 import { AppText } from './AppText';
+import { GradientFill } from './GradientFill';
 import { Icon, IconName } from './Icon';
 import { PressableScale } from './motion';
 
@@ -20,8 +21,11 @@ interface Props {
 }
 
 /**
- * Square button. `primary` = mint fill with ink text and a trailing arrow,
- * `dark` = ink fill, `ghost` = transparent with a 1px border.
+ * Pill button.
+ * - `primary`: gold gradient, dark ink text, a gold glow underneath and
+ *   the trailing icon in a small translucent circle.
+ * - `dark`: solid ink fill (e.g. Sign out).
+ * - `ghost`: tonal, a soft brand tint with brand text and no border.
  */
 export function Button({
   title,
@@ -34,54 +38,45 @@ export function Button({
   testID,
   accessibilityHint,
 }: Props) {
-  const { colors, touch, spacing } = useTheme();
+  const { colors, touch, spacing, radius, shadows } = useTheme();
   const inactive = disabled || loading;
 
   const palette = {
-    primary: {
-      bg: colors.brand,
-      pressed: colors.brandPressed,
-      fg: 'onBrand' as const,
-      border: colors.brand,
-    },
-    dark: {
-      bg: colors.inverse,
-      pressed: colors.ink2,
-      fg: 'onInverse' as const,
-      border: colors.inverse,
-    },
-    ghost: {
-      bg: 'transparent',
-      pressed: colors.surface,
-      fg: 'ink' as const,
-      border: colors.line,
-    },
+    primary: { bg: 'transparent', fg: 'onBrand' as const },
+    dark: { bg: colors.inverse, fg: 'onInverse' as const },
+    ghost: { bg: colors.soft, fg: 'brandDark' as const },
   }[variant];
-
   const fgColor = colors[palette.fg];
 
   return (
     <PressableScale
       testID={testID}
-      pressedScale={0.98}
+      pressedScale={0.97}
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
       onPress={onPress}
+      containerStyle={[
+        variant === 'primary' && !inactive
+          ? [shadows.brand, { backgroundColor: colors.brand }]
+          : null,
+        { borderRadius: radius.pill },
+      ]}
       style={({ pressed }) => [
         styles.base,
         {
           minHeight: touch.buttonHeight,
           paddingHorizontal: spacing.lg,
-          backgroundColor: pressed ? palette.pressed : palette.bg,
-          borderColor: palette.border,
-          opacity: inactive ? 0.55 : 1,
+          borderRadius: radius.pill,
+          backgroundColor: palette.bg,
+          opacity: inactive ? 0.6 : pressed ? 0.92 : 1,
         },
         style,
       ]}
     >
+      {variant === 'primary' ? <GradientFill radius={radius.pill} /> : null}
       {loading ? (
         <ActivityIndicator color={fgColor} />
       ) : (
@@ -89,7 +84,18 @@ export function Button({
           <AppText variant="button" tone={palette.fg}>
             {title}
           </AppText>
-          {icon ? <Icon name={icon} size={18} color={fgColor} /> : null}
+          {icon ? (
+            <View
+              style={[
+                styles.iconBubble,
+                variant === 'primary'
+                  ? { backgroundColor: colors.onBrandGlass }
+                  : null,
+              ]}
+            >
+              <Icon name={icon} size={16} color={fgColor} />
+            </View>
+          ) : null}
         </View>
       )}
     </PressableScale>
@@ -98,14 +104,20 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    borderWidth: 1,
-    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
+  },
+  iconBubble: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

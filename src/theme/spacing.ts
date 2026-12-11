@@ -9,20 +9,20 @@ export const spacing = {
   xxl: 48,
 } as const;
 
-/** Apple-style continuous rounding: small controls to large cards. */
+/** Generous, modern rounding: small controls to large cards. */
 export const radius = {
   none: 0,
-  sm: 8,
-  md: 12,
-  lg: 18,
-  xl: 24,
+  sm: 10,
+  md: 14,
+  lg: 20,
+  xl: 28,
   pill: 999,
 } as const;
 
 /** Minimum touch target (Android 48 dp / iOS 44 pt). */
 export const touch = {
   minSize: 48,
-  buttonHeight: 52,
+  buttonHeight: 54,
   inputHeight: 52,
 } as const;
 

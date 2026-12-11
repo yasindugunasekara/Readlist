@@ -19,7 +19,7 @@ export function Notice({ tone = 'info', message, testID }: Props) {
     info: { fg: colors.info, bg: colors.infoBg, icon: 'info' },
     danger: { fg: colors.danger, bg: colors.dangerBg, icon: 'alert-triangle' },
     warn: { fg: colors.warn, bg: colors.warnBg, icon: 'clock' },
-    success: { fg: colors.brandInk, bg: colors.soft, icon: 'check-circle' },
+    success: { fg: colors.success, bg: colors.successBg, icon: 'check-circle' },
   };
   const t = map[tone];
   return (
