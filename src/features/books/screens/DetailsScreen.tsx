@@ -73,6 +73,17 @@ export function DetailsScreen() {
       year: book.firstPublished,
     });
   const coverWidth = Math.min(160, Math.round(width * 0.36));
+  const paragraphs = (book.description ?? '')
+    .split(/\n{2,}/)
+    .map(p => p.trim())
+    .filter(Boolean);
+  const storyGroups = (
+    [
+      { label: 'Characters', icon: 'users', items: book.story.people },
+      { label: 'Places', icon: 'map-pin', items: book.story.places },
+      { label: 'Time', icon: 'clock', items: book.story.times },
+    ] as const
+  ).filter(g => g.items.length > 0);
 
   return (
     <ScreenBackground>
@@ -127,11 +138,52 @@ export function DetailsScreen() {
           <AppText variant="eyebrow" tone="brandDark">
             About this book
           </AppText>
-          <AppText tone="ink2">
-            {book.description ??
-              'No description is available for this book yet.'}
-          </AppText>
+          {paragraphs.length > 0 ? (
+            paragraphs.map((p, i) => (
+              <AppText key={i} tone="ink2">
+                {p}
+              </AppText>
+            ))
+          ) : book.excerpt ? (
+            <View
+              style={[
+                styles.quote,
+                { borderLeftColor: colors.brand, paddingLeft: spacing.md },
+              ]}
+            >
+              <AppText tone="ink2" style={styles.italic}>
+                “{book.excerpt}”
+              </AppText>
+            </View>
+          ) : (
+            <AppText tone="muted">
+              No description is available for this book yet.
+            </AppText>
+          )}
         </View>
+
+        {storyGroups.length > 0 ? (
+          <View style={{ gap: spacing.md }}>
+            <AppText variant="eyebrow" tone="brandDark">
+              Story
+            </AppText>
+            {storyGroups.map(group => (
+              <View key={group.label} style={{ gap: spacing.sm }}>
+                <View style={styles.inline}>
+                  <Icon name={group.icon} size={15} color={colors.muted} />
+                  <AppText variant="meta" tone="ink2">
+                    {group.label}
+                  </AppText>
+                </View>
+                <View style={[styles.wrap, { gap: spacing.sm }]}>
+                  {group.items.map(item => (
+                    <Chip key={item} label={item} />
+                  ))}
+                </View>
+              </View>
+            ))}
+          </View>
+        ) : null}
 
         {book.subjects.length > 0 ? (
           <View style={{ gap: spacing.sm }}>
@@ -181,5 +233,7 @@ const styles = StyleSheet.create({
   inline: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   flex: { flex: 1 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap' },
+  quote: { borderLeftWidth: 3 },
+  italic: { fontStyle: 'italic' },
   bottomBar: { borderTopWidth: 1 },
 });

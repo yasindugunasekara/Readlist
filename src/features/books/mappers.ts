@@ -39,13 +39,34 @@ export function extractAuthorId(key: unknown): string | null {
   return AUTHOR_ID.test(id) ? id : null;
 }
 
+/** Keeps a tag list short and free of blanks and duplicates. */
+function tags(list: string[] | undefined, max: number): string[] {
+  const seen = new Set<string>();
+  for (const item of list ?? []) {
+    const tag = typeof item === 'string' ? item.trim() : '';
+    if (tag) {
+      seen.add(tag);
+    }
+  }
+  return [...seen].slice(0, max);
+}
+
 export function mapWork(raw: RawWork, workId: string): BookDetails {
   const description = readText(raw.description);
+  const excerpt =
+    readText(raw.excerpts?.find(e => readText(e.excerpt))?.excerpt) ??
+    readText(raw.first_sentence);
   return {
     workId,
     title: raw.title ?? 'Untitled',
-    description: description ? cleanDescription(description) : null,
-    subjects: (raw.subjects ?? []).slice(0, 8),
+    description: description ? cleanDescription(description) || null : null,
+    excerpt: excerpt ? cleanDescription(excerpt) || null : null,
+    subjects: tags(raw.subjects, 16),
+    story: {
+      people: tags(raw.subject_people, 12),
+      places: tags(raw.subject_places, 12),
+      times: tags(raw.subject_times, 6),
+    },
     coverId: raw.covers?.find(c => c > 0) ?? null,
     firstPublished: raw.first_publish_date ?? null,
     authorIds: (raw.authors ?? [])

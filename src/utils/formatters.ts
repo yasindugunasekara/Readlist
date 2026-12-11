@@ -33,11 +33,21 @@ export function readText(value: unknown): string | null {
   return null;
 }
 
-/** Removes Open Library's markdown-ish links "[text](url)" and source notes. */
+/**
+ * Makes an Open Library description readable while keeping all of it:
+ * inline links "[text](url)" become "text", reference links "([source][1])"
+ * and their "[1]: url" lines are dropped, the "----------" notes section at
+ * the end is removed, and paragraphs are kept (one blank line between).
+ */
 export function cleanDescription(text: string): string {
   return text
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/\r\n?/g, '\n')
     .replace(/-{5,}[\s\S]*$/, '')
-    .replace(/\r\n/g, '\n')
+    .replace(/^\s*\[\d+\]:.*$/gm, '')
+    .replace(/\s*\(\[[^\]]+\]\[\d+\]\)/g, '')
+    .replace(/\[([^\]]+)\]\[\d+\]/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
     .trim();
 }

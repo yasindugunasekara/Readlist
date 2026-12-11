@@ -91,8 +91,44 @@ describe('Open Library mappers', () => {
     );
     expect(book.coverId).toBe(42);
     expect(book.authorIds).toEqual(['OL79034A']);
-    expect(book.description).toBe('A desert planet. ([source][1])');
+    expect(book.description).toBe('A desert planet.');
     expect(book.subjects).toEqual([]);
+    expect(book.story).toEqual({ people: [], places: [], times: [] });
+    expect(book.excerpt).toBeNull();
+  });
+
+  it('keeps the whole story: every paragraph, characters, places and times', () => {
+    const book = mapWork(
+      {
+        title: 'Fantastic Mr Fox',
+        description:
+          'Mr. Fox steals food every night.\r\n\r\nThe farmers try to catch him. See [the film](https://x.y).\r\n\r\nThe foxes dig deep.',
+        subject_people: ['Mr. Fox', 'Boggis', 'Bunce', 'Bean'],
+        subject_places: ['England'],
+        subject_times: ['20th century'],
+      },
+      'OL45804W',
+    );
+    expect(book.description).toBe(
+      'Mr. Fox steals food every night.\n\nThe farmers try to catch him. See the film.\n\nThe foxes dig deep.',
+    );
+    expect(book.story).toEqual({
+      people: ['Mr. Fox', 'Boggis', 'Bunce', 'Bean'],
+      places: ['England'],
+      times: ['20th century'],
+    });
+  });
+
+  it('falls back to an excerpt when there is no description', () => {
+    const book = mapWork(
+      {
+        title: 'Dune',
+        excerpts: [{ excerpt: { value: 'A beginning is a delicate time.' } }],
+      },
+      'OL893415W',
+    );
+    expect(book.description).toBeNull();
+    expect(book.excerpt).toBe('A beginning is a delicate time.');
   });
 });
 
