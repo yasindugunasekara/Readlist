@@ -70,6 +70,26 @@ export const changeEmailSchema = (current: string) =>
     ),
   });
 
+/**
+ * Profile: change name. `current` is the name shown now. The comparison is
+ * case-sensitive so a capitalisation fix ("emily" -> "Emily") is allowed.
+ */
+export const changeNameSchema = (current: {
+  firstName: string;
+  lastName: string;
+}) =>
+  z
+    .object({
+      firstName: personName('first name'),
+      lastName: personName('last name'),
+    })
+    .refine(
+      v =>
+        v.firstName !== current.firstName.trim() ||
+        v.lastName !== current.lastName.trim(),
+      { path: ['firstName'], message: 'This is already your name' },
+    );
+
 /** Profile: change password (the current one is checked with the server). */
 export const changePasswordSchema = z
   .object({
@@ -91,4 +111,5 @@ export type LoginFormInput = z.input<typeof loginSchema>;
 export type RegisterForm = z.infer<typeof registerSchema>;
 export type RegisterFormInput = z.input<typeof registerSchema>;
 export type ChangeEmailForm = { email: string };
+export type ChangeNameForm = { firstName: string; lastName: string };
 export type ChangePasswordForm = z.infer<typeof changePasswordSchema>;

@@ -26,6 +26,7 @@ export type FavouritesStackParamList = {
 
 export type ProfileStackParamList = {
   ProfileHome: undefined;
+  ChangeName: undefined;
   ChangeEmail: undefined;
   ChangePassword: undefined;
 };

@@ -13,7 +13,7 @@ import {
 import type { HomeStackScreenProps } from '../../../navigation/types';
 import { useTheme } from '../../../theme';
 import { formatAuthors, pluralise } from '../../../utils/formatters';
-import { selectUser } from '../../auth/authSlice';
+import { selectDisplayUser } from '../../profile/selectors';
 import { useFavourites } from '../../favourites/useFavouriteToggle';
 import { BookCard, type BookCardData } from '../components/BookCard';
 import { ListFooter } from '../components/ListFooter';
@@ -42,7 +42,7 @@ function toCard(book: BookSummary): BookCardData {
 
 export function HomeScreen({ navigation }: HomeStackScreenProps<'BookList'>) {
   const { colors, spacing, layout } = useTheme();
-  const user = useAppSelector(selectUser);
+  const user = useAppSelector(selectDisplayUser);
   const [subject, setSubject] = useState<Subject>(DEFAULT_SUBJECT);
   const [searchText, setSearchText] = useState('');
   const search = useDebouncedValue(searchText.trim(), 400);

@@ -8,6 +8,7 @@ import { DetailsScreen } from '../features/books/screens/DetailsScreen';
 import { HomeScreen } from '../features/books/screens/HomeScreen';
 import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
 import { ChangeEmailScreen } from '../features/profile/screens/ChangeEmailScreen';
+import { ChangeNameScreen } from '../features/profile/screens/ChangeNameScreen';
 import { ChangePasswordScreen } from '../features/profile/screens/ChangePasswordScreen';
 import { ProfileScreen } from '../features/profile/screens/ProfileScreen';
 import { useAppSelector } from '../app/hooks';
@@ -52,6 +53,11 @@ function ProfileStackNavigator() {
         name="ProfileHome"
         component={ProfileScreen}
         options={{ headerShown: false }}
+      />
+      <ProfileStack.Screen
+        name="ChangeName"
+        component={ChangeNameScreen}
+        options={{ title: 'Name' }}
       />
       <ProfileStack.Screen
         name="ChangeEmail"

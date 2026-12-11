@@ -36,10 +36,15 @@ const authSlice = createSlice({
       state.failedAttempts = 0;
       state.lockedUntil = null;
     },
-    /** Profile edits (e.g. a new email) after the server accepts them. */
-    profileUpdated(state, action: PayloadAction<Pick<User, 'email'>>) {
+    /** Profile edits (a new email or name) after the server accepts them. */
+    profileUpdated(
+      state,
+      action: PayloadAction<
+        Partial<Pick<User, 'email' | 'firstName' | 'lastName'>>
+      >,
+    ) {
       if (state.user) {
-        state.user.email = action.payload.email;
+        Object.assign(state.user, action.payload);
       }
     },
     signedOut(state) {
