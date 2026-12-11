@@ -5,7 +5,12 @@ import React, {
   useMemo,
 } from 'react';
 import { useColorScheme } from 'react-native';
-import { ColorTokens, darkColors, lightColors } from './colors';
+import {
+  ColorTokens,
+  darkColors,
+  eyeComfortColors,
+  lightColors,
+} from './colors';
 import { breakpoints, layout, radius, spacing, touch } from './spacing';
 import { fonts, typography } from './typography';
 import { shadows } from './shadows';
@@ -14,6 +19,8 @@ export type ThemeMode = 'system' | 'light' | 'dark';
 
 export interface Theme {
   dark: boolean;
+  /** Eye protection mode: pure black, softer colours, no glows. */
+  eyeComfort: boolean;
   colors: ColorTokens;
   spacing: typeof spacing;
   radius: typeof radius;
@@ -25,10 +32,12 @@ export interface Theme {
   shadows: typeof shadows;
 }
 
-export function buildTheme(dark: boolean): Theme {
+/** `eyeComfort` overrides light/dark: it is always a black theme. */
+export function buildTheme(dark: boolean, eyeComfort = false): Theme {
   return {
-    dark,
-    colors: dark ? darkColors : lightColors,
+    dark: dark || eyeComfort,
+    eyeComfort,
+    colors: eyeComfort ? eyeComfortColors : dark ? darkColors : lightColors,
     spacing,
     radius,
     touch,
@@ -55,12 +64,17 @@ const ThemeContext = createContext<Theme>(buildTheme(false));
 
 interface Props {
   mode: ThemeMode;
+  eyeComfort?: boolean;
 }
 
-export function ThemeProvider({ mode, children }: PropsWithChildren<Props>) {
+export function ThemeProvider({
+  mode,
+  eyeComfort = false,
+  children,
+}: PropsWithChildren<Props>) {
   const systemScheme = useColorScheme();
   const dark = resolveDark(mode, systemScheme);
-  const theme = useMemo(() => buildTheme(dark), [dark]);
+  const theme = useMemo(() => buildTheme(dark, eyeComfort), [dark, eyeComfort]);
   return (
     <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>
   );

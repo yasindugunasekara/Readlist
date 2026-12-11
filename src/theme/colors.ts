@@ -114,3 +114,43 @@ export const darkColors: ColorTokens = {
   glowA: '#d4af37',
   glowB: '#8a6a10',
 };
+
+/**
+ * Eye protection mode: pure black background (black pixels are switched off
+ * on OLED screens, which saves battery), soft warm grey text instead of
+ * bright white, and desaturated, dimmer gold. Contrast stays readable
+ * (body text about 12:1, muted text about 4.6:1) without glare.
+ */
+export const eyeComfortColors: ColorTokens = {
+  brand: '#a8892e',
+  brand2: '#9c7f2a',
+  brandPressed: '#937828',
+  brandDark: '#bfa260',
+  brandInk: '#cdb57a',
+  onBrand: '#0a0906',
+  onBrandGlass: 'rgba(0,0,0,0.15)',
+  onBrandLine: 'rgba(0,0,0,0.3)',
+  ink: '#cfc6b4',
+  ink2: '#a89f8e',
+  muted: '#7d7567',
+  line: '#1c1a16',
+  surface: '#050504',
+  soft: '#17140d',
+  field: '#121110',
+  background: '#000000',
+  card: '#0b0a08',
+  inverse: '#cfc6b4',
+  onInverse: '#000000',
+  danger: '#d98880',
+  dangerBg: '#1f0f0d',
+  warn: '#c9a55c',
+  warnBg: '#1c160a',
+  info: '#8ea8c9',
+  infoBg: '#0c1420',
+  success: '#8fb98b',
+  successBg: '#0d170d',
+  skeleton: '#141310',
+  shadow: '#000000',
+  glowA: '#000000',
+  glowB: '#000000',
+};

@@ -7,7 +7,10 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { useAppSelector } from './src/app/hooks';
 import { persistor, store } from './src/app/store';
 import { SplashScreen } from './src/features/auth/screens/SplashScreen';
-import { selectThemeMode } from './src/features/profile/settingsSlice';
+import {
+  selectEyeComfort,
+  selectThemeMode,
+} from './src/features/profile/settingsSlice';
 import { toNavigationTheme } from './src/navigation/navigationTheme';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { ThemeProvider, useTheme } from './src/theme';
@@ -27,7 +30,12 @@ function ThemedNavigation() {
 
 function AppTheme({ children }: PropsWithChildren) {
   const mode = useAppSelector(selectThemeMode);
-  return <ThemeProvider mode={mode}>{children}</ThemeProvider>;
+  const eyeComfort = useAppSelector(selectEyeComfort);
+  return (
+    <ThemeProvider mode={mode} eyeComfort={eyeComfort}>
+      {children}
+    </ThemeProvider>
+  );
 }
 
 export default function App() {
