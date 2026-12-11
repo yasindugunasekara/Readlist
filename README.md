@@ -112,10 +112,11 @@ src/
 ├── features/
 │   ├── auth/                authApi, authSlice, authThunks, validation, screens, tests
 │   ├── books/               booksApi (infinite query), mappers, useBookFeed, components, screens, tests
-│   ├── favourites/          favouritesSlice, selectors, useFavourites, screen, tests
-│   └── profile/             settingsSlice (theme), ProfileScreen
+│   ├── favourites/          favouritesSlice, selectors, useFavouriteToggle, screen, tests
+│   └── profile/             settingsSlice (theme, eye protection), profileThunks, Profile + change name/email/password screens
 ├── components/ui/           Button, TextField, Chip, IconButton, BookCover, StateViews, motion (press/fade/pop)…
 ├── expo/                    Expo Go / web entry wrapper and font map
+├── web/                     web-only setup (Expo web preview)
 ├── utils/                   dedupeByKey, extractWorkId, formatters, logger (redaction)
 └── test-utils/              renderWithProviders, test store, fixtures
 ```
@@ -188,4 +189,4 @@ I used **Redux Toolkit with RTK Query** for server data and **createAsyncThunk**
 
 The app was committed feature by feature (theme, books API, auth, store, auth screens, books UI, favourites, profile, navigation, tests, Android hardening, docs). Run `git log --oneline` to see it.
 
-See [`AI_USAGE.md`](AI_USAGE.md) for how AI tools were used and [`PLAN.md`](PLAN.md) for the original plan.
+See [`AI_USAGE.md`](AI_USAGE.md) for how AI tools were used.
