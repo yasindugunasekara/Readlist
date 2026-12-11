@@ -32,6 +32,10 @@ Twist: ![Loading more](docs/screenshots/loading-more.png)
 - **Details**: receives only the `workId`, loads its own data from Open Library and has a favourite toggle.
 - **Favourites**: add/remove from the list or Details, a Favourites tab with a count badge, persisted with redux-persist + AsyncStorage.
 - **Twist, infinite scroll**: pages of 20 load as you scroll, with a "Loading more books…" footer, pull-to-refresh and no duplicate items.
+- **Profile editing**: change your name (validated with Zod, sent to DummyJSON `PUT /users/:id`, and kept on the device per user because DummyJSON does not save edits), email and password.
+- **Modern UI**: gold gradient pill buttons, filled rounded inputs, floating cards and a gradient profile card, all from theme tokens.
+- **Eye protection mode** (Profile → Appearance): pure black background (saves battery on OLED screens), soft warm-grey text and dimmed gold, remembered after restart.
+- **Full story on Details**: the whole description in paragraphs, plus Characters, Places and Time tags (square) from Open Library; an excerpt is shown when there is no description.
 - **Smooth UI**: native-driver animations (spring on press, heart "pop" when saved, staggered card fade-in, tab and stack transitions) that respect the OS "Reduce motion" setting.
 - **Bonus**: a dark mode toggle (System / Light / Dark) that is remembered after restart, plus React Native Testing Library component tests.
 
@@ -87,7 +91,7 @@ Quality checks:
 ```bash
 npm run lint         # ESLint (0 errors)
 npx tsc --noEmit     # TypeScript
-npm test             # 90 Jest tests
+npm test             # 106 Jest tests
 maestro test .maestro/login-flow.yaml   # optional E2E (needs Maestro)
 ```
 
