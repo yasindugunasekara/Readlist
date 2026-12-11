@@ -143,9 +143,7 @@ describe('changeEmailSchema', () => {
   const schema = changeEmailSchema('emily@x.dummyjson.com');
 
   it('accepts a new, valid email', () => {
-    expect(schema.safeParse({ email: ' new@example.com ' }).success).toBe(
-      true,
-    );
+    expect(schema.safeParse({ email: ' new@example.com ' }).success).toBe(true);
   });
 
   it('rejects an invalid email', () => {

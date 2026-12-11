@@ -21,6 +21,8 @@ const FIELDS: {
   label: string;
   icon: IconName;
   secret?: boolean;
+  /** Same limit as the Zod rule, so typing stops where validation would fail. */
+  maxLength: number;
   keyboard?: 'email-address';
   autoComplete?:
     | 'given-name'
@@ -33,24 +35,28 @@ const FIELDS: {
     name: 'firstName',
     label: 'First name',
     icon: 'user',
+    maxLength: 40,
     autoComplete: 'given-name',
   },
   {
     name: 'lastName',
     label: 'Last name',
     icon: 'user',
+    maxLength: 40,
     autoComplete: 'family-name',
   },
   {
     name: 'username',
     label: 'Username',
     icon: 'at-sign',
+    maxLength: 30,
     autoComplete: 'username-new',
   },
   {
     name: 'email',
     label: 'Email',
     icon: 'mail',
+    maxLength: 254,
     keyboard: 'email-address',
     autoComplete: 'email',
   },
@@ -59,6 +65,7 @@ const FIELDS: {
     label: 'Password',
     icon: 'lock',
     secret: true,
+    maxLength: 64,
     autoComplete: 'new-password',
   },
   {
@@ -66,6 +73,7 @@ const FIELDS: {
     label: 'Confirm password',
     icon: 'lock',
     secret: true,
+    maxLength: 64,
     autoComplete: 'new-password',
   },
 ];
@@ -152,7 +160,7 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
                 autoComplete={f.autoComplete}
                 autoCapitalize={f.name.endsWith('Name') ? 'words' : 'none'}
                 autoCorrect={false}
-                maxLength={f.name === 'email' ? 254 : 64}
+                maxLength={f.maxLength}
                 value={field.value}
                 onChangeText={field.onChange}
                 onBlur={field.onBlur}
