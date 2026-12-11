@@ -21,7 +21,12 @@ export function ScreenBackground({
   return (
     <View style={[styles.fill, { backgroundColor: colors.background }, style]}>
       {eyeComfort ? null : (
-        <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Svg
+          width="100%"
+          height="100%"
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        >
           <Defs>
             <RadialGradient id="g1" cx="6%" cy="4%" r="60%">
               <Stop offset="0" stopColor={colors.glowA} stopOpacity={0.3 * k} />

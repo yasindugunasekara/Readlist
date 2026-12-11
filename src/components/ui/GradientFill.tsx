@@ -19,7 +19,12 @@ export function GradientFill({ from, to, radius = 0 }: Props) {
   const { colors } = useTheme();
   const id = `g${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
-    <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
+    <Svg
+      width="100%"
+      height="100%"
+      style={StyleSheet.absoluteFill}
+      pointerEvents="none"
+    >
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0" stopColor={from ?? colors.brand} />
