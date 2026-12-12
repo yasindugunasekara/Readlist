@@ -2,6 +2,7 @@ import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useFonts } from 'expo-font';
 import App from '../../App';
+import { lightColors } from '../theme';
 import { setupWeb } from '../web/setupWeb';
 import { APP_FONTS } from './fonts';
 
@@ -22,5 +23,5 @@ export function ExpoApp() {
 }
 
 const styles = StyleSheet.create({
-  blank: { flex: 1, backgroundColor: '#f6f2ea' },
+  blank: { flex: 1, backgroundColor: lightColors.background },
 });

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Icon } from '../../../components/ui';
-import { useTheme } from '../../../theme';
+import { radius, touch, useTheme } from '../../../theme';
 
 interface Props {
   value: string;
@@ -47,8 +47,8 @@ export function SearchBar({ value, onChangeText }: Props) {
           testID="book-search-clear"
           accessibilityRole="button"
           accessibilityLabel="Clear search"
-          hitSlop={10}
           onPress={() => onChangeText('')}
+          style={styles.clear}
         >
           <Icon name="x-circle" size={18} color={colors.muted} />
         </Pressable>
@@ -61,9 +61,16 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 999,
+    borderRadius: radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
-    minHeight: 50,
+    minHeight: touch.inputHeight,
   },
-  input: { flex: 1, minHeight: 48, paddingVertical: 0 },
+  input: { flex: 1, minHeight: touch.minSize, paddingVertical: 0 },
+  // A full 48 dp target, not an 18 px icon plus hitSlop.
+  clear: {
+    minWidth: touch.minSize,
+    minHeight: touch.minSize,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

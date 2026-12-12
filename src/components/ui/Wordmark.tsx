@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useTheme } from '../../theme';
+import { spacing, typography, useTheme } from '../../theme';
 import { AppText } from './AppText';
 import { GradientFill } from './GradientFill';
 import { Icon } from './Icon';
@@ -44,8 +44,8 @@ export function Wordmark({ size = 'md' }: { size?: 'md' | 'lg' }) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + spacing.xs },
   tile: { alignItems: 'center', justifyContent: 'center' },
-  wordMd: { fontSize: 21, letterSpacing: -0.7 },
-  wordLg: { fontSize: 30, letterSpacing: -0.9 },
+  wordMd: { fontSize: typography.h2.fontSize, letterSpacing: -0.7 },
+  wordLg: { fontSize: typography.h1.fontSize, letterSpacing: -0.9 },
 });

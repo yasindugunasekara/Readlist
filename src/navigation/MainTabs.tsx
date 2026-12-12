@@ -97,6 +97,9 @@ const TAB_ICONS: Record<keyof MainTabParamList, IconName> = {
   ProfileTab: 'user',
 };
 
+/** Tab bar height above the safe-area inset: a 48 dp target plus label room. */
+const TAB_BAR_HEIGHT = 60;
+
 export function MainTabs() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -110,13 +113,16 @@ export function MainTabs() {
         animation: 'shift',
         tabBarActiveTintColor: theme.colors.ink,
         tabBarInactiveTintColor: theme.colors.muted,
-        tabBarLabelStyle: { fontFamily: theme.fonts.semibold, fontSize: 12 },
+        tabBarLabelStyle: {
+          fontFamily: theme.fonts.semibold,
+          fontSize: theme.typography.eyebrow.fontSize,
+        },
         tabBarStyle: {
           backgroundColor: theme.colors.card,
           borderTopColor: theme.colors.line,
           borderTopWidth: StyleSheet.hairlineWidth,
-          height: 60 + insets.bottom,
-          paddingTop: 6,
+          height: TAB_BAR_HEIGHT + insets.bottom,
+          paddingTop: theme.spacing.xs,
         },
         tabBarIcon: ({ color, focused }) => (
           <Icon
@@ -143,7 +149,7 @@ export function MainTabs() {
             backgroundColor: theme.colors.brand,
             color: theme.colors.onBrand,
             fontFamily: theme.fonts.bold,
-            fontSize: 11,
+            fontSize: theme.typography.label.fontSize,
           },
         }}
       />
