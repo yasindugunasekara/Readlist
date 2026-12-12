@@ -55,6 +55,8 @@ export function useBookFeed(subject: Subject, search = '') {
     total: data?.pages[0]?.numFound ?? 0,
     isInitialLoading: isLoading,
     isInitialError: isError && books.length === 0,
+    // Pull-to-refresh failed but the old books are still shown.
+    refreshFailed: isError && !isFetchNextPageError && books.length > 0,
     isEmpty: !isFetching && !isError && books.length === 0,
     isLoadingMore: isFetchingNextPage,
     loadMoreFailed: isFetchNextPageError,

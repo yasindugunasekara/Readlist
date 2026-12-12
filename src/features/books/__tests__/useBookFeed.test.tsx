@@ -111,4 +111,21 @@ describe('useBookFeed (infinite scroll)', () => {
     expect(pageRequests()[0]).toBe('1');
     expect(result.current.refreshing).toBe(false);
   });
+
+  it('keeps the books and flags the error when a refresh fails', async () => {
+    serveSubject();
+    const { result } = await renderFeed();
+    await waitFor(() => expect(result.current.books).toHaveLength(20));
+
+    fetchMock.mockImplementation(async () => {
+      throw new TypeError('Network request failed');
+    });
+    await act(async () => {
+      await result.current.refresh();
+    });
+
+    await waitFor(() => expect(result.current.refreshFailed).toBe(true));
+    expect(result.current.books).toHaveLength(20);
+    expect(result.current.isInitialError).toBe(false);
+  });
 });

@@ -6,6 +6,7 @@ import {
   Avatar,
   EmptyState,
   ErrorView,
+  Notice,
   ScreenBackground,
   ScreenHeader,
   SkeletonList,
@@ -89,6 +90,15 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'BookList'>) {
         }
       />
       <SearchBar value={searchText} onChangeText={setSearchText} />
+      {feed.refreshFailed ? (
+        <View style={{ paddingHorizontal: spacing.md }}>
+          <Notice
+            tone="danger"
+            testID="refresh-error"
+            message="Couldn't refresh the books. Pull down to try again."
+          />
+        </View>
+      ) : null}
       {searching ? null : (
         <SubjectChips value={subject} onChange={setSubject} />
       )}
