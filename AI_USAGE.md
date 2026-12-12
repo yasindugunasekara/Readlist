@@ -1,31 +1,30 @@
-# AI usage
+# AI Usage
 
-I used Claude Code (by Anthropic) while building this app. I did not give the whole project to AI. I used it only when I needed help, and I made the main decisions myself.
+## AI Tools Used
 
-## What I used AI for
+- ChatGPT: Some React Native concepts were new to me and I didn't understand them at first, so I used ChatGPT to learn them.
+- Claude: I used it to help write and review parts of the code, check my folder structure and improve how some features work.
 
-- Turning the assignment PDF into a plan, so I knew what to build first.
-- Writing setup code that repeats a lot, like the theme tokens and the shared buttons and inputs.
-- Helping with the harder parts: saving the login token in the Keychain, refreshing the token, and the infinite scroll.
-- Writing the first versions of the tests.
-- Explaining errors I did not understand.
-- Writing a first draft of the README, which I then changed.
+## Areas Where AI Was Used
 
-I chose the features, the folder structure and the look of the app (gold and dark colours, rounded cards). I tested everything myself on my phone using Expo Go.
+- Understanding how React Navigation works, like stacks and bottom tabs.
+- Understanding Redux Toolkit and how to manage state in the app.
+- Finding and fixing problems when the app was talking to the APIs.
+- Improving my TypeScript code and fixing type errors.
+- Writing code that repeats a lot, like the theme colours and the shared buttons and inputs. I used Claude for this.
+- Building the UI. The design ideas, colours and layout were mine, and I used AI to turn those ideas into screens and to make the UI look and work better.
+- Getting ideas for test cases.
 
-## Times I changed what the AI gave me
+## Example of AI Output Correction
 
-1. **The login token stayed in Redux.**
-   After login, the token was still kept in the Redux store, and the assignment says tokens must only be in the Keychain. I changed the login code so it clears that data right after saving the token. I also added a test that checks the token is not in Redux after login.
+I did not use AI code straight away. Before adding some code, I used plan mode to see what the AI was going to do and read the plan first. If there was a part I didn't understand, I checked the React Native documentation and searched online to make sure it was correct before I added it to the app.
 
-2. **Some tests did not work.**
-   The AI wrote some tests in an old style, and they failed with the new version of React Native Testing Library. I changed them to the new style (using `await`) so they pass now.
+For the UI, I made a small sample first before building the full screens. I looked at good app designs on Pinterest and checked if my colours matched well. After that I used the design for the real screens.
 
-3. **The screenshots.**
-   The AI tried to take the README screenshots automatically from the web version. They came out in dark mode, and clicking the heart and the book cards did not work. So I stopped that and took the screenshots myself on my phone. They show the real app the way a user would see it.
+## My Responsibility
 
-## How I checked the work
+I planned the app myself. I decided how the app should look, how the pages should flow from one to another, how the app logic should work, where things should be placed on each screen and how the navigation and routing should work. While using Claude, I guided it and checked that what it did was correct and matched my plan.
 
-- I ran TypeScript, ESLint and the tests (129 tests) before committing.
-- I used the app on my phone: login, scrolling, book details, favourites after closing the app, dark mode and logout.
-- I read the code before committing it, and asked for an explanation when something was not clear to me.
+I also checked the test outputs to make sure the tests were valid and really tested the right things. I used the app as a normal user to see how it feels, and checked if a new user would get confused anywhere.
+
+I read, tested and changed the AI suggestions before adding them to the app. I tested the app on my phone, including login, scrolling, book details, favourites and logout. I understand the code I submitted and how it works.
