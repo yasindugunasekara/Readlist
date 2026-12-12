@@ -1,5 +1,7 @@
 # ReadList
 
+**Demo video:** https://dms.uom.lk/s/Kn4scGf9RqcoCWc
+
 ReadList is a simple book app I made for the IN3210 Mobile Applications Development module (Assignment 2). My index number is 234071, so my domain is Books & Reading and my twist is infinite scroll.
 
 You can log in, browse books by subject, open a book to see more details and save the books you like to a favourites list. The book data comes from the Open Library API and login uses DummyJSON. The app is built with React Native CLI.
