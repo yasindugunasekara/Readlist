@@ -26,6 +26,6 @@ I chose the features, the folder structure and the look of the app (gold and dar
 
 ## How I checked the work
 
-- I ran TypeScript, ESLint and the tests (128 tests) before committing.
+- I ran TypeScript, ESLint and the tests (129 tests) before committing.
 - I used the app on my phone: login, scrolling, book details, favourites after closing the app, dark mode and logout.
 - I read the code before committing it, and asked for an explanation when something was not clear to me.

@@ -89,7 +89,7 @@ Quality checks:
 ```bash
 npm run lint         # ESLint (0 errors)
 npx tsc --noEmit     # TypeScript
-npm test             # 128 Jest tests
+npm test             # 129 Jest tests
 maestro test .maestro/login-flow.yaml   # optional E2E (needs Maestro)
 ```
 
@@ -149,7 +149,7 @@ I used **Redux Toolkit with RTK Query** for server data and **createAsyncThunk**
 
 ## How the twist (infinite scroll) works
 
-1. `booksApi.getBooks` is an RTK Query **infinite query** keyed by subject. Each page calls `GET /search.json?subject=<s>&page=<n>&limit=20`.
+1. `booksApi.getBooks` is an RTK Query **infinite query** keyed by subject and search text. Each page calls `GET /search.json?subject=<s>&page=<n>&limit=20`, or `q=<text>` instead of `subject` while the user is searching.
 2. `getNextPageParam` (in `features/books/mappers.ts`) returns the next page number while `page × 20 < numFound`. It returns `undefined` at the end, or when a page comes back empty, so the app never requests pages forever.
 3. `useBookFeed` (in `features/books/useBookFeed.ts`) merges all loaded pages and runs `dedupeByKey(…, 'workId')`. Open Library can move a book from one page to the next, so this guarantees **no duplicate items**, and `keyExtractor` uses the unique `workId`.
 4. `FlatList.onEndReached` (threshold 0.5) calls `loadMore`, which only fetches when `hasNextPage` is true and nothing is already loading. This avoids double requests.
